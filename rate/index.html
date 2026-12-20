@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>レート戦ランキング</title>
+<style>
+:root{--bg:#0f1420;--surface:#1a2233;--line:#2a3550;--text:#eef2f8;--muted:#9aa7bd;--accent:#3fa9f5;--gold:#f5b83d;--win:#2ecc71;--lose:#e74c3c}
+@media (prefers-color-scheme: light){:root{--bg:#f2f4f8;--surface:#fff;--line:#d8dee8;--text:#1a2333;--muted:#66738a;--accent:#0b7fd4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Hiragino Kaku Gothic ProN",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:20px 14px 60px}
+h1{margin:0;font-size:1.5rem}
+.sub{color:var(--muted);font-size:.85rem;margin-top:4px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.stat{flex:1;min-width:120px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .k{font-size:.75rem;color:var(--muted)}
+.stat .v{font-size:1.3rem;font-weight:700}
+.me{background:var(--surface);border:1px solid var(--gold);border-radius:12px;padding:14px;margin-bottom:16px}
+.me h2{margin:0 0 8px;font-size:1rem}
+.me .big{font-size:2rem;font-weight:800}
+.me .row{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.me input{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:200px;max-width:100%}
+button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--text)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input,.tools select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.tools input{flex:1;min-width:160px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:.8rem;cursor:pointer}
+td.rate{font-weight:800;font-size:1.05rem;text-align:right}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr{cursor:pointer}
+tr:hover{background:rgba(63,169,245,.08)}
+.rank1{color:var(--gold);font-weight:800}
+.dots span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}
+.dots .w{background:var(--win)}.dots .l{background:var(--lose)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;padding:40px 12px;z-index:10}
+.modal.show{display:flex}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:480px;width:100%}
+.card h2{margin:0}
+.card .big{font-size:2.4rem;font-weight:800}
+.hist{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.win{color:var(--win);font-weight:700}.lose{color:var(--lose);font-weight:700}
+.muted{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🦑 レート戦ランキング</h1>
+  <div class="sub">ガチエリア・月別4ステージ ／ <span id="updated">読み込み中…</span> ／ <button class="ghost" id="reload">今すぐ更新</button></div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">登録人数</div><div class="v" id="sCount">–</div></div>
+    <div class="stat"><div class="k">平均レート</div><div class="v" id="sAvg">–</div></div>
+    <div class="stat"><div class="k">総試合数</div><div class="v" id="sMatches">–</div></div>
+    <div class="stat"><div class="k">最高レート</div><div class="v" id="sMax">–</div></div>
+  </div>
+
+  <div class="me" id="meBox">
+    <h2>自分のレート</h2>
+    <div id="meBody">
+      <input id="meName" placeholder="自分の名前を入力（名簿の名前と同じ）">
+      <button id="meSave">保存して表示</button>
+      <p class="muted">保存すると、このブラウザで開くたびに自分のレートがここに出ます。URLに <code>?name=名前</code> を付けても開けます。</p>
+    </div>
+  </div>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="名前で検索">
+    <select id="sort">
+      <option value="rating:desc">レート 高い順</option>
+      <option value="rating:asc">レート 低い順</option>
+      <option value="winrate:desc">勝率 高い順</option>
+      <option value="wins:desc">勝利数 多い順</option>
+      <option value="name:asc">名前 あいうえお順</option>
+    </select>
+  </div>
+
+  <table>
+    <thead><tr><th>#</th><th>名前</th><th style="text-align:right">レート</th><th style="text-align:right">勝</th><th style="text-align:right">敗</th><th style="text-align:right">試合数</th><th style="text-align:right">勝率</th><th>直近</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="8" class="muted">読み込み中…</td></tr></tbody>
+  </table>
+  <p class="muted" id="note"></p>
+</div>
+
+<div class="modal" id="modal"><div class="card" id="card"></div></div>
+
+<script>
+/* データの読み込み先：同じフォルダの rating.json（ボットの /rate_json で出すもの）
+   Googleスプレッドシートで管理する場合は、スプレッドシートを「ウェブに公開」→
+   CSVリンクを取り、RATE_CSV_URL に入れてください。CSVの列：名前,レート,勝,敗,試合数 */
+window.RATE_JSON_URL = "rating.json";
+window.RATE_CSV_URL = "";
+const $ = id => document.getElementById(id);
+const norm = s => String(s||"").normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g, ch=>String.fromCharCode(ch.charCodeAt(0)+0x60));
+const esc = s => String(s).replace(/[&<>\"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+let members = [];
+function parseCSV(text){
+  return text.trim().split(/\r?\n/).slice(1).map(line=>{
+    const c = line.split(",");
+    return {name:c[0], rating:+c[1]||0, wins:+c[2]||0, losses:+c[3]||0, matches:+c[4]||0, history:[]};
+  }).filter(m=>m.name);
+}
+async function load(){
+  try{
+    let data;
+    if(window.RATE_CSV_URL){
+      const t = await (await fetch(window.RATE_CSV_URL + "&t=" + Date.now())).text();
+      data = {members: parseCSV(t)};
+    }else{
+      const r = await fetch(window.RATE_JSON_URL + "?t=" + Date.now(), {cache:"no-store"});
+      if(!r.ok) throw new Error("rating.json がありません");
+      data = await r.json();
+    }
+    const list = Array.isArray(data) ? data : (data.members || []);
+    members = list.map((m,i)=>({...m, rating:+m.rating||0, wins:+m.wins||0, losses:+m.losses||0,
+      matches:+m.matches||0, history:m.history||[], key:norm(m.name)}));
+    members.sort((a,b)=>b.rating-a.rating);
+    members.forEach((m,i)=>m.rank=i+1);
+    $("updated").textContent = "最終更新 " + (data.updated_at || new Date().toLocaleString("ja-JP"));
+    render(); showMe();
+  }catch(e){
+    $("rows").innerHTML = `<tr><td colspan="8">rating.json が見つかりません。ボットで /rate_json を打って、rating.json をこのフォルダに置いてください。</td></tr>`;
+  }
+}
+function filtered(){
+  const q = norm($("q").value);
+  return members.filter(m=>!q || norm(m.name).includes(q));
+}
+function sorted(list){
+  const [k,dir] = $("sort").value.split(":"); const d = dir==="asc"?1:-1;
+  const f = {rating:(a,b)=>a.rating-b.rating, winrate:(a,b)=>(a.wins/Math.max(1,a.matches))-(b.wins/Math.max(1,b.matches)),
+    wins:(a,b)=>a.wins-b.wins, name:(a,b)=>a.name.localeCompare(b.name,"ja")}[k];
+  return [...list].sort((a,b)=>d*f(a,b));
+}
+function dots(m){
+  return `<span class="dots">${(m.history||[]).slice(0,5).map(h=>`<span class="${h.result==="勝"?"w":"l"}" title="${esc(h.stage||"")} ${h.result} ${h.delta>0?"+":""}${h.delta}"></span>`).join("")}</span>`;
+}
+function render(){
+  const list = sorted(filtered());
+  const avg = members.length ? Math.round(members.reduce((s,m)=>s+m.rating,0)/members.length) : 0;
+  $("sCount").textContent = members.length + "人";
+  $("sAvg").textContent = avg || "–";
+  $("sMatches").textContent = members.reduce((s,m)=>s+m.matches,0) + "戦";
+  $("sMax").textContent = members.length ? Math.max(...members.map(m=>m.rating)) : "–";
+  $("note").textContent = list.length + "人を表示中";
+  $("rows").innerHTML = list.length ? list.map(m=>{
+    const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
+    return `<tr data-key="${esc(m.key)}"><td class="${m.rank<=3?"rank1":""}">${m.rank}</td><td><b>${esc(m.name)}</b></td>
+      <td class="rate">${m.rating}</td><td class="num">${m.wins}</td><td class="num">${m.losses}</td>
+      <td class="num">${m.matches}</td><td class="num">${wr}%</td><td>${dots(m)}</td></tr>`;
+  }).join("") : `<tr><td colspan="8">条件に合う人がいません</td></tr>`;
+  document.querySelectorAll("#rows tr[data-key]").forEach(tr=>tr.addEventListener("click", ()=>{
+    openProfile(members.find(m=>m.key===tr.dataset.key));
+  }));
+}
+function profileHTML(m){
+  const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
+  return `<h2>${esc(m.name)} <span class="muted">#${m.rank}</span></h2>
+    <div class="big">${m.rating}</div>
+    <div class="muted">${m.wins}勝 ${m.losses}敗・${m.matches}戦・勝率 ${wr}%</div>
+    <div class="hist">${(m.history||[]).length ? m.history.map(h=>`<div><span>${esc(h.date||"")}　${esc(h.stage||"")}</span><span class="${h.result==="勝"?"win":"lose"}">${h.result} ${h.delta>0?"+":""}${h.delta}</span></div>`).join("") : "<p class='muted'>直近の試合履歴はありません</p>"}</div>
+    <p><button class="ghost" id="closeBtn">閉じる</button></p>`;
+}
+function openProfile(m){
+  if(!m) return;
+  $("card").innerHTML = profileHTML(m);
+  $("modal").classList.add("show");
+  $("closeBtn").addEventListener("click", ()=>$("modal").classList.remove("show"));
+}
+$("modal").addEventListener("click", e=>{ if(e.target.id==="modal") $("modal").classList.remove("show"); });
+function showMe(){
+  const saved = localStorage.getItem("rateMyName") || new URLSearchParams(location.search).get("name") || "";
+  if(saved) $("meName").value = saved;
+  const m = members.find(x=>x.key===norm(saved));
+  if(!m) return;
+  const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
+  $("meBody").innerHTML = `<div class="big">${m.rating} <span style="font-size:1rem">#${m.rank}</span></div>
+    <div class="row"><span>${esc(m.name)}</span><span>${m.wins}勝 ${m.losses}敗</span><span>${m.matches}戦</span><span>勝率 ${wr}%</span></div>
+    <p><button class="ghost" id="meOpen">詳しく見る</button> <button class="ghost" id="meClear">名前を変える</button></p>`;
+  $("meOpen").addEventListener("click", ()=>openProfile(m));
+  $("meClear").addEventListener("click", ()=>{ localStorage.removeItem("rateMyName"); location.search=""; location.reload(); });
+}
+$("meSave").addEventListener("click", ()=>{
+  const v = $("meName").value.trim();
+  if(!v) return;
+  localStorage.setItem("rateMyName", v);
+  showMe();
+});
+["q","sort"].forEach(id=>$(id).addEventListener("input", render));
+$("sort").addEventListener("change", render);
+$("reload").addEventListener("click", load);
+setInterval(load, 180000);
+load();
+</script>
+</body>
+</html>
