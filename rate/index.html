@@ -5,44 +5,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>レート戦ランキング</title>
 <style>
-:root{--bg:#0f1420;--surface:#1a2233;--line:#2a3550;--text:#eef2f8;--muted:#9aa7bd;--accent:#3fa9f5;--gold:#f5b83d;--win:#2ecc71;--lose:#e74c3c}
-@media (prefers-color-scheme: light){:root{--bg:#f2f4f8;--surface:#fff;--line:#d8dee8;--text:#1a2333;--muted:#66738a;--accent:#0b7fd4}}
+/* 青と黒を基調にしたスタイリッシュな見た目 */
+:root{--bg:#04060c;--surface:#0a1224;--surface2:#0d1830;--line:#1c3a6e;--line2:#2b5cb8;--text:#eaf2ff;--muted:#8fb0e8;--accent:#2f7bff;--accent2:#00c2ff;--gold:#ffd166;--win:#2ee6a8;--lose:#ff5d73}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Hiragino Kaku Gothic ProN",sans-serif}
-.wrap{max-width:900px;margin:0 auto;padding:20px 14px 60px}
-h1{margin:0;font-size:1.5rem}
-.sub{color:var(--muted);font-size:.85rem;margin-top:4px}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
-.stat{flex:1;min-width:120px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.stat .k{font-size:.75rem;color:var(--muted)}
-.stat .v{font-size:1.3rem;font-weight:700}
-.me{background:var(--surface);border:1px solid var(--gold);border-radius:12px;padding:14px;margin-bottom:16px}
-.me h2{margin:0 0 8px;font-size:1rem}
-.me .big{font-size:2rem;font-weight:800}
+body{margin:0;color:var(--text);font-family:system-ui,"Hiragino Kaku Gothic ProN",sans-serif;
+  background:
+    radial-gradient(700px 320px at 15% -5%, rgba(47,123,255,.28), transparent 60%),
+    radial-gradient(600px 300px at 90% 0%, rgba(0,194,255,.16), transparent 60%),
+    linear-gradient(180deg,#04060c,#060b18 55%,#04060c);
+  min-height:100vh}
+.wrap{max-width:900px;margin:0 auto;padding:28px 14px 60px}
+h1{margin:0;font-size:1.7rem;letter-spacing:.04em;
+  background:linear-gradient(90deg,#fff,#7db4ff 45%,#00c2ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h1::before{content:"";display:block;width:64px;height:4px;border-radius:99px;margin-bottom:10px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.sub{color:var(--muted);font-size:.85rem;margin-top:6px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.stat{flex:1;min-width:120px;background:linear-gradient(160deg,var(--surface2),var(--surface));
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.45)}
+.stat .k{font-size:.72rem;color:var(--muted);letter-spacing:.08em}
+.stat .v{font-size:1.4rem;font-weight:800;color:#fff;text-shadow:0 0 18px rgba(47,123,255,.55)}
+.me{background:linear-gradient(160deg,#0d1f45,#0a1224);border:1px solid var(--line2);border-radius:16px;padding:16px;margin-bottom:16px;
+  box-shadow:0 0 32px rgba(47,123,255,.22),inset 0 1px 0 rgba(255,255,255,.06)}
+.me h2{margin:0 0 8px;font-size:1rem;letter-spacing:.06em;color:#cfe2ff}
+.me .big{font-size:2.2rem;font-weight:800;background:linear-gradient(90deg,#fff,#00c2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .me .row{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
-.me input{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:200px;max-width:100%}
-button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--accent);color:#fff;cursor:pointer}
-button.ghost{background:transparent;color:var(--text)}
+.me input{padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:#04060c;color:var(--text);width:200px;max-width:100%}
+button{padding:9px 16px;border-radius:999px;border:1px solid transparent;background:linear-gradient(90deg,var(--accent),#0066ff);color:#fff;cursor:pointer;font-weight:700;box-shadow:0 4px 16px rgba(47,123,255,.4)}
+button.ghost{background:transparent;color:var(--text);border-color:var(--line2);box-shadow:none}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.tools input,.tools select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.tools input,.tools select{padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--text)}
 .tools input{flex:1;min-width:160px}
-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-size:.8rem;cursor:pointer}
-td.rate{font-weight:800;font-size:1.05rem;text-align:right}
+.tools input:focus,.tools select:focus,.me input:focus{outline:2px solid var(--accent2);outline-offset:1px}
+table{width:100%;border-collapse:collapse;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+th,td{padding:11px 9px;text-align:left;border-bottom:1px solid rgba(43,92,184,.35)}
+th{color:#7db4ff;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(47,123,255,.1)}
+td.rate{font-weight:800;font-size:1.1rem;text-align:right;color:#fff;text-shadow:0 0 14px rgba(0,194,255,.5)}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
 tr{cursor:pointer}
-tr:hover{background:rgba(63,169,245,.08)}
+tr:hover{background:rgba(47,123,255,.14)}
 .rank1{color:var(--gold);font-weight:800}
 .dots span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}
-.dots .w{background:var(--win)}.dots .l{background:var(--lose)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;padding:40px 12px;z-index:10}
+.dots .w{background:var(--win);box-shadow:0 0 6px var(--win)}.dots .l{background:var(--lose)}
+.modal{position:fixed;inset:0;background:rgba(2,4,10,.75);display:none;align-items:flex-start;justify-content:center;padding:40px 12px;z-index:10}
 .modal.show{display:flex}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:480px;width:100%}
+.card{background:linear-gradient(160deg,#0d1f45,#0a1224);border:1px solid var(--line2);border-radius:18px;padding:22px;max-width:480px;width:100%;box-shadow:0 0 40px rgba(47,123,255,.3)}
 .card h2{margin:0}
-.card .big{font-size:2.4rem;font-weight:800}
+.card .big{font-size:2.6rem;font-weight:800;background:linear-gradient(90deg,#fff,#00c2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hist{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
-.hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(43,92,184,.35);font-size:.9rem}
 .win{color:var(--win);font-weight:700}.lose{color:var(--lose);font-weight:700}
 .muted{color:var(--muted);font-size:.85rem}
 </style>
