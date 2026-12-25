@@ -1,19 +1,138 @@
 {
-  "updated_at": "2026-12-20T21:26+09:00",
+  "updated_at": "2026-12-26T00:57+09:00",
   "members": [
     {
-      "name": "TakeMori",
-      "rating": 1532,
-      "wins": 2,
+      "name": "フジイジフiPad",
+      "rating": 1679,
+      "rd": 264.6,
+      "sigma": 0.06,
+      "conservative": 1149.78,
+      "peak": 1679,
+      "wins": 1,
       "losses": 0,
-      "matches": 2,
+      "matches": 1,
       "history": [
+        {
+          "id": 4,
+          "date": "2026-12-26 00:57:05",
+          "stage": "ザトウマーケット",
+          "result": "勝",
+          "delta": 178.9
+        }
+      ]
+    },
+    {
+      "name": "Yuki",
+      "rating": 1662,
+      "rd": 264.6,
+      "sigma": 0.06,
+      "conservative": 1132.45,
+      "peak": 1662,
+      "wins": 1,
+      "losses": 0,
+      "matches": 1,
+      "history": [
+        {
+          "id": 4,
+          "date": "2026-12-26 00:57:05",
+          "stage": "ザトウマーケット",
+          "result": "勝",
+          "delta": 161.6
+        }
+      ]
+    },
+    {
+      "name": "フジイジフ",
+      "rating": 1639,
+      "rd": 220.3,
+      "sigma": 1.2251,
+      "conservative": 1198.41,
+      "peak": 1639,
+      "wins": 2,
+      "losses": 1,
+      "matches": 3,
+      "history": [
+        {
+          "id": 4,
+          "date": "2026-12-26 00:57:05",
+          "stage": "ザトウマーケット",
+          "result": "勝",
+          "delta": 138.8
+        },
         {
           "id": 2,
           "date": "2026-12-20 21:26:52",
           "stage": "マテガイ放水路",
           "result": "勝",
-          "delta": 16.18
+          "delta": 16.2
+        },
+        {
+          "id": 1,
+          "date": "2026-12-20 21:16:15",
+          "stage": "ナメロウ金属",
+          "result": "敗",
+          "delta": -16.0
+        }
+      ]
+    },
+    {
+      "name": "ひろぽよ",
+      "rating": 1545,
+      "rd": 141.3,
+      "sigma": 0.06,
+      "conservative": 1262.61,
+      "peak": 1545,
+      "wins": 2,
+      "losses": 1,
+      "matches": 3,
+      "history": [
+        {
+          "id": 4,
+          "date": "2026-12-26 00:57:05",
+          "stage": "ザトウマーケット",
+          "result": "勝",
+          "delta": 45.0
+        },
+        {
+          "id": 2,
+          "date": "2026-12-20 21:26:52",
+          "stage": "マテガイ放水路",
+          "result": "勝",
+          "delta": 16.2
+        },
+        {
+          "id": 1,
+          "date": "2026-12-20 21:16:15",
+          "stage": "ナメロウ金属",
+          "result": "敗",
+          "delta": -16.0
+        }
+      ]
+    },
+    {
+      "name": "TakeMori",
+      "rating": 1532,
+      "rd": 141.3,
+      "sigma": 0.06,
+      "conservative": 1249.58,
+      "peak": 1532,
+      "wins": 2,
+      "losses": 1,
+      "matches": 3,
+      "history": [
+        {
+          "id": 4,
+          "date": "2026-12-26 00:57:05",
+          "stage": "ザトウマーケット",
+          "result": "敗",
+          "delta": 0.0
+        },
+        {
+          "id": 2,
+          "date": "2026-12-20 21:26:52",
+          "stage": "マテガイ放水路",
+          "result": "勝",
+          "delta": 16.2
         },
         {
           "id": 1,
@@ -27,6 +146,10 @@
     {
       "name": "ゆず@25:08",
       "rating": 1532,
+      "rd": 150.0,
+      "sigma": 0.06,
+      "conservative": 1232.18,
+      "peak": 1532,
       "wins": 2,
       "losses": 0,
       "matches": 2,
@@ -36,7 +159,7 @@
           "date": "2026-12-20 21:26:52",
           "stage": "マテガイ放水路",
           "result": "勝",
-          "delta": 16.18
+          "delta": 16.2
         },
         {
           "id": 1,
@@ -48,54 +171,12 @@
       ]
     },
     {
-      "name": "フジイジフ",
-      "rating": 1500,
-      "wins": 1,
-      "losses": 1,
-      "matches": 2,
-      "history": [
-        {
-          "id": 2,
-          "date": "2026-12-20 21:26:52",
-          "stage": "マテガイ放水路",
-          "result": "勝",
-          "delta": 16.18
-        },
-        {
-          "id": 1,
-          "date": "2026-12-20 21:16:15",
-          "stage": "ナメロウ金属",
-          "result": "敗",
-          "delta": -16.0
-        }
-      ]
-    },
-    {
-      "name": "ひろぽよ",
-      "rating": 1500,
-      "wins": 1,
-      "losses": 1,
-      "matches": 2,
-      "history": [
-        {
-          "id": 2,
-          "date": "2026-12-20 21:26:52",
-          "stage": "マテガイ放水路",
-          "result": "勝",
-          "delta": 16.18
-        },
-        {
-          "id": 1,
-          "date": "2026-12-20 21:16:15",
-          "stage": "ナメロウ金属",
-          "result": "敗",
-          "delta": -16.0
-        }
-      ]
-    },
-    {
       "name": "たなか",
       "rating": 1500,
+      "rd": 150.0,
+      "sigma": 0.06,
+      "conservative": 1199.82,
+      "peak": 1500,
       "wins": 1,
       "losses": 1,
       "matches": 2,
@@ -105,7 +186,7 @@
           "date": "2026-12-20 21:26:52",
           "stage": "マテガイ放水路",
           "result": "敗",
-          "delta": -16.18
+          "delta": -16.2
         },
         {
           "id": 1,
@@ -119,6 +200,10 @@
     {
       "name": "がけの上のボブ(haru)",
       "rating": 1500,
+      "rd": 150.0,
+      "sigma": 0.06,
+      "conservative": 1199.82,
+      "peak": 1500,
       "wins": 1,
       "losses": 1,
       "matches": 2,
@@ -128,7 +213,7 @@
           "date": "2026-12-20 21:26:52",
           "stage": "マテガイ放水路",
           "result": "敗",
-          "delta": -16.18
+          "delta": -16.2
         },
         {
           "id": 1,
@@ -142,6 +227,10 @@
     {
       "name": "すろっしー。",
       "rating": 1484,
+      "rd": 150.0,
+      "sigma": 0.06,
+      "conservative": 1184.0,
+      "peak": 1500,
       "wins": 0,
       "losses": 1,
       "matches": 1,
@@ -158,6 +247,10 @@
     {
       "name": "らいでん",
       "rating": 1484,
+      "rd": 150.0,
+      "sigma": 0.06,
+      "conservative": 1183.82,
+      "peak": 1500,
       "wins": 0,
       "losses": 1,
       "matches": 1,
@@ -167,13 +260,17 @@
           "date": "2026-12-20 21:26:52",
           "stage": "マテガイ放水路",
           "result": "敗",
-          "delta": -16.18
+          "delta": -16.2
         }
       ]
     },
     {
       "name": "めいなぎ",
       "rating": 1468,
+      "rd": 150.0,
+      "sigma": 0.06,
+      "conservative": 1167.82,
+      "peak": 1500,
       "wins": 0,
       "losses": 2,
       "matches": 2,
@@ -183,7 +280,7 @@
           "date": "2026-12-20 21:26:52",
           "stage": "マテガイ放水路",
           "result": "敗",
-          "delta": -16.18
+          "delta": -16.2
         },
         {
           "id": 1,
@@ -191,6 +288,66 @@
           "stage": "ナメロウ金属",
           "result": "敗",
           "delta": -16.0
+        }
+      ]
+    },
+    {
+      "name": "くり🍾",
+      "rating": 1323,
+      "rd": 264.6,
+      "sigma": 0.06,
+      "conservative": 794.1,
+      "peak": 1500,
+      "wins": 0,
+      "losses": 1,
+      "matches": 1,
+      "history": [
+        {
+          "id": 4,
+          "date": "2026-12-26 00:57:05",
+          "stage": "ザトウマーケット",
+          "result": "敗",
+          "delta": -176.8
+        }
+      ]
+    },
+    {
+      "name": "あむぎり",
+      "rating": 1323,
+      "rd": 264.6,
+      "sigma": 0.06,
+      "conservative": 794.1,
+      "peak": 1500,
+      "wins": 0,
+      "losses": 1,
+      "matches": 1,
+      "history": [
+        {
+          "id": 4,
+          "date": "2026-12-26 00:57:05",
+          "stage": "ザトウマーケット",
+          "result": "敗",
+          "delta": -176.8
+        }
+      ]
+    },
+    {
+      "name": "ひろぽよサブ",
+      "rating": 1323,
+      "rd": 264.6,
+      "sigma": 0.06,
+      "conservative": 794.1,
+      "peak": 1500,
+      "wins": 0,
+      "losses": 1,
+      "matches": 1,
+      "history": [
+        {
+          "id": 4,
+          "date": "2026-12-26 00:57:05",
+          "stage": "ザトウマーケット",
+          "result": "敗",
+          "delta": -176.8
         }
       ]
     }
