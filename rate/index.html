@@ -92,8 +92,8 @@ tr:hover{background:rgba(47,123,255,.14)}
   </div>
 
   <table>
-    <thead><tr><th>#</th><th>名前</th><th style="text-align:right">レート</th><th style="text-align:right">勝</th><th style="text-align:right">敗</th><th style="text-align:right">試合数</th><th style="text-align:right">勝率</th><th>直近</th></tr></thead>
-    <tbody id="rows"><tr><td colspan="8" class="muted">読み込み中…</td></tr></tbody>
+    <thead><tr><th>#</th><th>名前</th><th style="text-align:right">レート</th><th style="text-align:right">RD</th><th style="text-align:right">勝</th><th style="text-align:right">敗</th><th style="text-align:right">試合数</th><th style="text-align:right">勝率</th><th>直近</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="9" class="muted">読み込み中…</td></tr></tbody>
   </table>
   <p class="muted" id="note"></p>
 </div>
@@ -135,7 +135,7 @@ async function load(){
     $("updated").textContent = "最終更新 " + (data.updated_at || new Date().toLocaleString("ja-JP"));
     render(); showMe();
   }catch(e){
-    $("rows").innerHTML = `<tr><td colspan="8">rating.json が見つかりません。ボットで /rate_json を打って、rating.json をこのフォルダに置いてください。</td></tr>`;
+    $("rows").innerHTML = `<tr><td colspan="9">rating.json が見つかりません。ボットで /rate_json を打って、rating.json をこのフォルダに置いてください。</td></tr>`;
   }
 }
 function filtered(){
@@ -162,9 +162,9 @@ function render(){
   $("rows").innerHTML = list.length ? list.map(m=>{
     const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
     return `<tr data-key="${esc(m.key)}"><td class="${m.rank<=3?"rank1":""}">${m.rank}</td><td><b>${esc(m.name)}</b></td>
-      <td class="rate">${m.rating}</td><td class="num">${m.wins}</td><td class="num">${m.losses}</td>
+      <td class="rate">${m.rating}</td><td class="num">${m.rd ?? "–"}</td><td class="num">${m.wins}</td><td class="num">${m.losses}</td>
       <td class="num">${m.matches}</td><td class="num">${wr}%</td><td>${dots(m)}</td></tr>`;
-  }).join("") : `<tr><td colspan="8">条件に合う人がいません</td></tr>`;
+  }).join("") : `<tr><td colspan="9">条件に合う人がいません</td></tr>`;
   document.querySelectorAll("#rows tr[data-key]").forEach(tr=>tr.addEventListener("click", ()=>{
     openProfile(members.find(m=>m.key===tr.dataset.key));
   }));
@@ -174,6 +174,7 @@ function profileHTML(m){
   return `<h2>${esc(m.name)} <span class="muted">#${m.rank}</span></h2>
     <div class="big">${m.rating}</div>
     <div class="muted">${m.wins}勝 ${m.losses}敗・${m.matches}戦・勝率 ${wr}%</div>
+    <div class="muted">RD ${m.rd ?? "–"} ／ 保守レート ${m.conservative ?? "–"} ／ 最高 ${m.peak ?? m.rating}</div>
     <div class="hist">${(m.history||[]).length ? m.history.map(h=>`<div><span>${esc(h.date||"")}　${esc(h.stage||"")}</span><span class="${h.result==="勝"?"win":"lose"}">${h.result} ${h.delta>0?"+":""}${h.delta}</span></div>`).join("") : "<p class='muted'>直近の試合履歴はありません</p>"}</div>
     <p><button class="ghost" id="closeBtn">閉じる</button></p>`;
 }
@@ -191,7 +192,7 @@ function showMe(){
   if(!m) return;
   const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
   $("meBody").innerHTML = `<div class="big">${m.rating} <span style="font-size:1rem">#${m.rank}</span></div>
-    <div class="row"><span>${esc(m.name)}</span><span>${m.wins}勝 ${m.losses}敗</span><span>${m.matches}戦</span><span>勝率 ${wr}%</span></div>
+    <div class="row"><span>${esc(m.name)}</span><span>${m.wins}勝 ${m.losses}敗</span><span>${m.matches}戦</span><span>勝率 ${wr}%</span><span>RD ${m.rd ?? "–"}</span></div>
     <p><button class="ghost" id="meOpen">詳しく見る</button> <button class="ghost" id="meClear">名前を変える</button></p>`;
   $("meOpen").addEventListener("click", ()=>openProfile(m));
   $("meClear").addEventListener("click", ()=>{ localStorage.removeItem("rateMyName"); location.search=""; location.reload(); });
