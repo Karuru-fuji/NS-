@@ -153,16 +153,17 @@ function dots(m){
 }
 function render(){
   const list = sorted(filtered());
-  const avg = members.length ? Math.round(members.reduce((s,m)=>s+m.rating,0)/members.length) : 0;
+  const ranked = members.filter(m=>!m.measuring);
+  const avg = ranked.length ? Math.round(ranked.reduce((s,m)=>s+m.rating,0)/ranked.length) : 0;
   $("sCount").textContent = members.length + "人";
   $("sAvg").textContent = avg || "–";
   $("sMatches").textContent = members.reduce((s,m)=>s+m.matches,0) + "戦";
-  $("sMax").textContent = members.length ? Math.max(...members.map(m=>m.rating)) : "–";
+  $("sMax").textContent = ranked.length ? Math.max(...ranked.map(m=>m.rating)) : "–";
   $("note").textContent = list.length + "人を表示中";
   $("rows").innerHTML = list.length ? list.map(m=>{
     const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
     return `<tr data-key="${esc(m.key)}"><td class="${m.rank<=3?"rank1":""}">${m.rank}</td><td><b>${esc(m.name)}</b></td>
-      <td class="rate">${m.rating}</td><td class="num">${m.rd ?? "–"}</td><td class="num">${m.wins}</td><td class="num">${m.losses}</td>
+      <td class="rate">${m.measuring ? "計測中" : m.rating}</td><td class="num">${m.rd ?? "–"}</td><td class="num">${m.wins}</td><td class="num">${m.losses}</td>
       <td class="num">${m.matches}</td><td class="num">${wr}%</td><td>${dots(m)}</td></tr>`;
   }).join("") : `<tr><td colspan="9">条件に合う人がいません</td></tr>`;
   document.querySelectorAll("#rows tr[data-key]").forEach(tr=>tr.addEventListener("click", ()=>{
@@ -172,7 +173,7 @@ function render(){
 function profileHTML(m){
   const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
   return `<h2>${esc(m.name)} <span class="muted">#${m.rank}</span></h2>
-    <div class="big">${m.rating}</div>
+    <div class="big">${m.measuring ? "計測中" : m.rating}</div>
     <div class="muted">${m.wins}勝 ${m.losses}敗・${m.matches}戦・勝率 ${wr}%</div>
     <div class="muted">RD ${m.rd ?? "–"} ／ 保守レート ${m.conservative ?? "–"} ／ 最高 ${m.peak ?? m.rating}</div>
     <div class="hist">${(m.history||[]).length ? m.history.map(h=>`<div><span>${esc(h.date||"")}　${esc(h.stage||"")}</span><span class="${h.result==="勝"?"win":"lose"}">${h.result} ${h.delta>0?"+":""}${h.delta}</span></div>`).join("") : "<p class='muted'>直近の試合履歴はありません</p>"}</div>
@@ -191,7 +192,7 @@ function showMe(){
   const m = members.find(x=>x.key===norm(saved));
   if(!m) return;
   const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
-  $("meBody").innerHTML = `<div class="big">${m.rating} <span style="font-size:1rem">#${m.rank}</span></div>
+  $("meBody").innerHTML = `<div class="big">${m.measuring ? "計測中" : m.rating} <span style="font-size:1rem">#${m.rank}</span></div>
     <div class="row"><span>${esc(m.name)}</span><span>${m.wins}勝 ${m.losses}敗</span><span>${m.matches}戦</span><span>勝率 ${wr}%</span><span>RD ${m.rd ?? "–"}</span></div>
     <p><button class="ghost" id="meOpen">詳しく見る</button> <button class="ghost" id="meClear">名前を変える</button></p>`;
   $("meOpen").addEventListener("click", ()=>openProfile(m));
