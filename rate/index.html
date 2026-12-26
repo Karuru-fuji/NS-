@@ -57,12 +57,29 @@ tr:hover{background:rgba(47,123,255,.14)}
 .hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(43,92,184,.35);font-size:.9rem}
 .win{color:var(--win);font-weight:700}.lose{color:var(--lose);font-weight:700}
 .muted{color:var(--muted);font-size:.85rem}
+/* 今月のステージ（マップローテーション） */
+.stages{margin:18px 0 4px}
+.stages h2{margin:0 0 10px;font-size:1rem;letter-spacing:.06em;color:#cfe2ff}
+.stage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:640px){.stage-grid{grid-template-columns:repeat(2,1fr)}}
+.stage-card{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.stage-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0a1224}
+.stage-card .nm{padding:9px 11px;font-weight:700;font-size:.9rem}
+/* Discordアイコン */
+.avatar{width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:8px;object-fit:cover;border:1px solid var(--line2)}
+.avatar-fallback{display:inline-flex;width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:8px;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:800;font-size:.85rem}
+.avatar-lg{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--line2)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>🦑 レート戦ランキング</h1>
   <div class="sub">ガチエリア・月別4ステージ ／ <span id="updated">読み込み中…</span> ／ <button class="ghost" id="reload">今すぐ更新</button></div>
+
+  <div class="stages">
+    <h2>🗺️ 今月のステージ</h2>
+    <div class="stage-grid" id="stageGrid"></div>
+  </div>
 
   <div class="stats">
     <div class="stat"><div class="k">登録人数</div><div class="v" id="sCount">–</div></div>
@@ -106,6 +123,37 @@ tr:hover{background:rgba(47,123,255,.14)}
    CSVリンクを取り、RATE_CSV_URL に入れてください。CSVの列：名前,レート,勝,敗,試合数 */
 window.RATE_JSON_URL = "rating.json";
 window.RATE_CSV_URL = "";
+/* 月別4ステージ。画像は stages/ フォルダ（wikiwiki.jpのステージ画像）。
+   新しい月の分はここに1行足すだけ。 */
+const STAGES = {
+  "2026-12": [
+    {name:"ユノハナ大渓谷", img:"stages/yunohana.webp"},
+    {name:"マテガイ放水路", img:"stages/mategai.webp"},
+    {name:"ナメロウ金属", img:"stages/namerou.webp"},
+    {name:"ザトウマーケット", img:"stages/zatou.webp"},
+  ],
+  "2027-01": [
+    {name:"ゴンズイ地区", img:"stages/gonzui.webp"},
+    {name:"ヤガラ市場", img:"stages/yagara.webp"},
+    {name:"マサバ海峡大橋", img:"stages/masaba.webp"},
+    {name:"キンメダイ美術館", img:"stages/kinmedai.webp"},
+  ],
+  "default": [
+    {name:"ユノハナ大渓谷", img:"stages/yunohana.webp"},
+    {name:"マテガイ放水路", img:"stages/mategai.webp"},
+    {name:"ナメロウ金属", img:"stages/namerou.webp"},
+    {name:"ザトウマーケット", img:"stages/zatou.webp"},
+  ],
+};
+function renderStages(){
+  const key = new Date().toISOString().slice(0,7);
+  const list = STAGES[key] || STAGES["default"];
+  $("stageGrid").innerHTML = list.map(s=>`<div class="stage-card"><img src="${s.img}" alt="${esc(s.name)}" loading="lazy"><div class="nm">${esc(s.name)}</div></div>`).join("");
+}
+function avatarHTML(m, cls){
+  if(m.avatar) return `<img class="${cls||"avatar"}" src="${esc(m.avatar)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;avatar-fallback&quot;>'+${esc((m.name||"?")[0])}+'</span>'">`;
+  return `<span class="avatar-fallback">${esc((m.name||"?")[0])}</span>`;
+}
 const $ = id => document.getElementById(id);
 const norm = s => String(s||"").normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g, ch=>String.fromCharCode(ch.charCodeAt(0)+0x60));
 const esc = s => String(s).replace(/[&<>\"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -162,7 +210,7 @@ function render(){
   $("note").textContent = list.length + "人を表示中";
   $("rows").innerHTML = list.length ? list.map(m=>{
     const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
-    return `<tr data-key="${esc(m.key)}"><td class="${m.rank<=3?"rank1":""}">${m.rank}</td><td><b>${esc(m.name)}</b></td>
+    return `<tr data-key="${esc(m.key)}"><td class="${m.rank<=3?"rank1":""}">${m.rank}</td><td>${avatarHTML(m)}<b>${esc(m.name)}</b></td>
       <td class="rate">${m.measuring ? "計測中" : m.rating}</td><td class="num">${m.rd ?? "–"}</td><td class="num">${m.wins}</td><td class="num">${m.losses}</td>
       <td class="num">${m.matches}</td><td class="num">${wr}%</td><td>${dots(m)}</td></tr>`;
   }).join("") : `<tr><td colspan="9">条件に合う人がいません</td></tr>`;
@@ -172,7 +220,7 @@ function render(){
 }
 function profileHTML(m){
   const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
-  return `<h2>${esc(m.name)} <span class="muted">#${m.rank}</span></h2>
+  return `<h2>${avatarHTML(m, "avatar-lg")} ${esc(m.name)} <span class="muted">#${m.rank}</span></h2>
     <div class="big">${m.measuring ? "計測中" : m.rating}</div>
     <div class="muted">${m.wins}勝 ${m.losses}敗・${m.matches}戦・勝率 ${wr}%</div>
     <div class="muted">RD ${m.rd ?? "–"} ／ 保守レート ${m.conservative ?? "–"} ／ 最高 ${m.peak ?? m.rating}</div>
@@ -193,7 +241,7 @@ function showMe(){
   if(!m) return;
   const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
   $("meBody").innerHTML = `<div class="big">${m.measuring ? "計測中" : m.rating} <span style="font-size:1rem">#${m.rank}</span></div>
-    <div class="row"><span>${esc(m.name)}</span><span>${m.wins}勝 ${m.losses}敗</span><span>${m.matches}戦</span><span>勝率 ${wr}%</span><span>RD ${m.rd ?? "–"}</span></div>
+    <div class="row"><span>${avatarHTML(m)}${esc(m.name)}</span><span>${m.wins}勝 ${m.losses}敗</span><span>${m.matches}戦</span><span>勝率 ${wr}%</span><span>RD ${m.rd ?? "–"}</span></div>
     <p><button class="ghost" id="meOpen">詳しく見る</button> <button class="ghost" id="meClear">名前を変える</button></p>`;
   $("meOpen").addEventListener("click", ()=>openProfile(m));
   $("meClear").addEventListener("click", ()=>{ localStorage.removeItem("rateMyName"); location.search=""; location.reload(); });
@@ -208,6 +256,7 @@ $("meSave").addEventListener("click", ()=>{
 $("sort").addEventListener("change", render);
 $("reload").addEventListener("click", load);
 setInterval(load, 180000);
+renderStages();
 load();
 </script>
 </body>
