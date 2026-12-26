@@ -48,7 +48,8 @@ h2.sec .note{font-size:.8rem;color:var(--muted);letter-spacing:.02em}
 .rot-period input{padding:6px 8px;border-radius:8px;border:1px solid var(--line2);background:#04060c;color:var(--text);font-family:inherit}
 .stage-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media(max-width:640px){.stage-grid{grid-template-columns:repeat(2,1fr);gap:8px}}
-.stage-card{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.45);
+/* 枠なし：画像の端をぼかして背景に溶け込ませる */
+.stage-card{background:none;border:none;border-radius:0;overflow:visible;box-shadow:none;
   opacity:0;transform:translateX(90px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .stage-card:nth-child(even){transform:translateX(-90px)}
 .stage-card:nth-child(1){transition-delay:0ms}
@@ -56,8 +57,10 @@ h2.sec .note{font-size:.8rem;color:var(--muted);letter-spacing:.02em}
 .stage-card:nth-child(3){transition-delay:180ms}
 .stage-card:nth-child(4){transition-delay:270ms}
 .stage-card.in{opacity:1;transform:translateX(0)}
-.stage-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0a1224}
-.stage-card .nm{padding:12px 14px;font-size:1.05rem}
+.stage-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:none;
+  -webkit-mask-image:radial-gradient(135% 135% at 50% 50%, #000 58%, transparent 99%);
+  mask-image:radial-gradient(135% 135% at 50% 50%, #000 58%, transparent 99%)}
+.stage-card .nm{padding:10px 6px 0;font-size:1.05rem;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 /* 上位4人の段違いカード：枠全体がDiscordアイコン（端は透過して溶け込む） */
 .top4{display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
 .top-card{position:relative;min-height:150px;border-radius:18px;overflow:hidden;
