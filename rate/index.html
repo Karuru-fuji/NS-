@@ -28,7 +28,7 @@ body{margin:0;color:var(--text);font-family:"Makinas 4 Square",system-ui,"Hiragi
 #stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#cfe2ff;opacity:.25;animation:tw 3.5s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.12}50%{opacity:.55}}
 @media (prefers-reduced-motion: reduce){#stars i,.floaty{animation:none!important}}
-.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:28px 14px 60px}
+.wrap{position:relative;z-index:1;max-width:1600px;margin:0 auto;padding:28px 32px 60px}
 h1{margin:0;font-size:2.1rem;letter-spacing:.14em;transform:rotate(-1.2deg);transform-origin:left center}
 .floaty{animation:floaty 6s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:rotate(-1.2deg) translateY(0)}50%{transform:rotate(-1.2deg) translateY(-5px)}}
@@ -46,8 +46,8 @@ h2.sec .note{font-size:.8rem;color:var(--muted);letter-spacing:.02em}
 .rot-period{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin:0 0 12px}
 .rot-period b{color:#fff;font-size:1rem;letter-spacing:.06em}
 .rot-period input{padding:6px 8px;border-radius:8px;border:1px solid var(--line2);background:#04060c;color:var(--text);font-family:inherit}
-.stage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-@media(max-width:640px){.stage-grid{grid-template-columns:repeat(2,1fr)}}
+.stage-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:640px){.stage-grid{grid-template-columns:repeat(2,1fr);gap:8px}}
 .stage-card{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.45);
   opacity:0;transform:translateX(90px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .stage-card:nth-child(even){transform:translateX(-90px)}
@@ -57,7 +57,7 @@ h2.sec .note{font-size:.8rem;color:var(--muted);letter-spacing:.02em}
 .stage-card:nth-child(4){transition-delay:270ms}
 .stage-card.in{opacity:1;transform:translateX(0)}
 .stage-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0a1224}
-.stage-card .nm{padding:9px 11px;font-size:.9rem}
+.stage-card .nm{padding:12px 14px;font-size:1.05rem}
 /* 上位4人の段違いカード：枠全体がDiscordアイコン（端は透過して溶け込む） */
 .top4{display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
 .top-card{position:relative;min-height:150px;border-radius:18px;overflow:hidden;
@@ -239,7 +239,9 @@ async function load(){
     members = list.map((m,i)=>({...m, rating:+m.rating||0, wins:+m.wins||0, losses:+m.losses||0,
       matches:+m.matches||0, history:m.history||[], key:norm(m.name)}));
     members.sort((a,b)=>b.rating-a.rating);
-    members.forEach((m,i)=>m.rank=i+1);
+    /* 順位はレート公開中の人だけに付ける。計測中の人は順位なしで、ランキングには載せない */
+    let r = 0;
+    members.forEach(m=>{ if(!m.measuring){ r++; m.rank=r; } else { m.rank=null; } });
     $("updated").textContent = "最終更新 " + (data.updated_at || new Date().toLocaleString("ja-JP"));
     render(); showMe();
   }catch(e){
@@ -272,9 +274,9 @@ function render(){
   $("sMatches").textContent = members.reduce((s,m)=>s+m.matches,0) + "戦";
   $("sMax").textContent = ranked.length ? Math.max(...ranked.map(m=>m.rating)) : "–";
   $("note").textContent = list.length + "人を表示中";
-  $("rankNote").textContent = "全" + members.length + "人・上位4人は段違いカード";
+  $("rankNote").textContent = "公開" + ranked.length + "人・計測中" + (members.length - ranked.length) + "人・上位4人は段違いカード";
   renderTop4(list);
-  const rest = list.filter(m=>m.rank>4);
+  const rest = list.filter(m=>!m.measuring && m.rank>4);
   $("rows").innerHTML = rest.length ? rest.map(m=>{
     const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
     return `<tr data-key="${esc(m.key)}"><td>${m.rank}</td><td>${avatarHTML(m)}<b>${esc(m.name)}</b>${m.name==="TakeMori"?' <span class="you" style="color:var(--accent3)">YOU</span>':""}</td>
@@ -290,7 +292,7 @@ function render(){
   renderMeasuring(list);
 }
 function renderTop4(list){
-  const top = list.filter(m=>m.rank<=4);
+  const top = list.filter(m=>!m.measuring && m.rank<=4);
   $("top4").innerHTML = top.map(m=>{
     const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
     const ord = ["1ST","2ND","3RD","4TH"][m.rank-1] || (m.rank+"TH");
@@ -315,7 +317,7 @@ function renderMeasuring(list){
 }
 function profileHTML(m){
   const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
-  return `<h2>${avatarHTML(m, "avatar-lg")} ${esc(m.name)} <span class="muted">#${m.rank}</span></h2>
+  return `<h2>${avatarHTML(m, "avatar-lg")} ${esc(m.name)}${m.rank ? ` <span class="muted">#${m.rank}</span>` : ""}</h2>
     <div class="big">${m.measuring ? "計測中" : m.rating}</div>
     <div class="muted">${m.wins}勝 ${m.losses}敗・${m.matches}戦・勝率 ${wr}%</div>
     <div class="muted">RD ${m.rd ?? "–"} ／ 保守レート ${m.conservative ?? "–"} ／ 最高 ${m.peak ?? m.rating}</div>
@@ -335,7 +337,7 @@ function showMe(){
   const m = members.find(x=>x.key===norm(saved));
   if(!m) return;
   const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
-  $("meBody").innerHTML = `<div class="big">${m.measuring ? "計測中" : m.rating} <span style="font-size:1rem">#${m.rank}</span></div>
+  $("meBody").innerHTML = `<div class="big">${m.measuring ? "計測中" : m.rating}${m.rank ? ` <span style="font-size:1rem">#${m.rank}</span>` : ""}</div>
     <div class="row"><span>${avatarHTML(m)}${esc(m.name)}</span><span>${m.wins}勝 ${m.losses}敗</span><span>${m.matches}戦</span><span>勝率 ${wr}%</span><span>RD ${m.rd ?? "–"}</span></div>
     <p><button class="ghost" id="meOpen">詳しく見る</button> <button class="ghost" id="meClear">名前を変える</button></p>`;
   $("meOpen").addEventListener("click", ()=>openProfile(m));
