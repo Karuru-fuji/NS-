@@ -5,81 +5,135 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>レート戦ランキング</title>
 <style>
-/* 青と黒を基調にしたスタイリッシュな見た目 */
-:root{--bg:#04060c;--surface:#0a1224;--surface2:#0d1830;--line:#1c3a6e;--line2:#2b5cb8;--text:#eaf2ff;--muted:#8fb0e8;--accent:#2f7bff;--accent2:#00c2ff;--gold:#ffd166;--win:#2ee6a8;--lose:#ff5d73}
+/* Nova（ダーク・ノヴァ）デザイン：濃い紺〜黒に紫・青・ピンクのグラデーションを少しだけ。
+   フォントはマキナスSquare（Makinas 4 Square、もじワク研究・オープンソース）。 */
+@font-face{
+  font-family:"Makinas 4 Square";
+  src:url("fonts/makinas-4-square.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+}
+:root{--bg:#070912;--bg2:#0c1024;--surface:#0d1830;--surface2:#101d3d;--line:#22356b;--line2:#3b5fd0;
+  --text:#eaf2ff;--muted:#93aee8;--accent:#7b5cff;--accent2:#2f7bff;--accent3:#ff4f9a;
+  --gold:#ffd166;--silver:#cfd8ea;--bronze:#e09a6b;--win:#2ee6a8;--lose:#ff5d73}
 *{box-sizing:border-box}
-body{margin:0;color:var(--text);font-family:system-ui,"Hiragino Kaku Gothic ProN",sans-serif;
+body{margin:0;color:var(--text);font-family:"Makinas 4 Square",system-ui,"Hiragino Kaku Gothic ProN",sans-serif;
   background:
-    radial-gradient(700px 320px at 15% -5%, rgba(47,123,255,.28), transparent 60%),
-    radial-gradient(600px 300px at 90% 0%, rgba(0,194,255,.16), transparent 60%),
-    linear-gradient(180deg,#04060c,#060b18 55%,#04060c);
+    radial-gradient(700px 320px at 12% -5%, rgba(123,92,255,.20), transparent 60%),
+    radial-gradient(600px 300px at 88% 0%, rgba(47,123,255,.16), transparent 60%),
+    radial-gradient(500px 260px at 50% 110%, rgba(255,79,154,.10), transparent 60%),
+    linear-gradient(180deg,#070912,#0c1024 55%,#070912);
   min-height:100vh}
-.wrap{max-width:900px;margin:0 auto;padding:28px 14px 60px}
-h1{margin:0;font-size:1.7rem;letter-spacing:.04em;
-  background:linear-gradient(90deg,#fff,#7db4ff 45%,#00c2ff);
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-h1::before{content:"";display:block;width:64px;height:4px;border-radius:99px;margin-bottom:10px;
-  background:linear-gradient(90deg,var(--accent),var(--accent2))}
-.sub{color:var(--muted);font-size:.85rem;margin-top:6px}
+/* 星のきらめき（控えめ） */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#cfe2ff;opacity:.25;animation:tw 3.5s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.12}50%{opacity:.55}}
+@media (prefers-reduced-motion: reduce){#stars i,.floaty{animation:none!important}}
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:28px 14px 60px}
+h1{margin:0;font-size:2.1rem;letter-spacing:.14em;transform:rotate(-1.2deg);transform-origin:left center}
+.floaty{animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:rotate(-1.2deg) translateY(0)}50%{transform:rotate(-1.2deg) translateY(-5px)}}
+h1 .grad{color:#b7a6ff}
+.sub{color:var(--muted);font-size:.85rem;margin-top:8px}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
 .stat{flex:1;min-width:120px;background:linear-gradient(160deg,var(--surface2),var(--surface));
-  border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.45)}
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .stat .k{font-size:.72rem;color:var(--muted);letter-spacing:.08em}
-.stat .v{font-size:1.4rem;font-weight:800;color:#fff;text-shadow:0 0 18px rgba(47,123,255,.55)}
-.me{background:linear-gradient(160deg,#0d1f45,#0a1224);border:1px solid var(--line2);border-radius:16px;padding:16px;margin-bottom:16px;
-  box-shadow:0 0 32px rgba(47,123,255,.22),inset 0 1px 0 rgba(255,255,255,.06)}
-.me h2{margin:0 0 8px;font-size:1rem;letter-spacing:.06em;color:#cfe2ff}
-.me .big{font-size:2.2rem;font-weight:800;background:linear-gradient(90deg,#fff,#00c2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.me .row{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
-.me input{padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:#04060c;color:var(--text);width:200px;max-width:100%}
-button{padding:9px 16px;border-radius:999px;border:1px solid transparent;background:linear-gradient(90deg,var(--accent),#0066ff);color:#fff;cursor:pointer;font-weight:700;box-shadow:0 4px 16px rgba(47,123,255,.4)}
-button.ghost{background:transparent;color:var(--text);border-color:var(--line2);box-shadow:none}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.tools input,.tools select{padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--text)}
-.tools input{flex:1;min-width:160px}
-.tools input:focus,.tools select:focus,.me input:focus{outline:2px solid var(--accent2);outline-offset:1px}
-table{width:100%;border-collapse:collapse;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.5)}
-th,td{padding:11px 9px;text-align:left;border-bottom:1px solid rgba(43,92,184,.35)}
-th{color:#7db4ff;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(47,123,255,.1)}
-td.rate{font-weight:800;font-size:1.1rem;text-align:right;color:#fff;text-shadow:0 0 14px rgba(0,194,255,.5)}
-td.num{text-align:right;font-variant-numeric:tabular-nums}
-tr{cursor:pointer}
-tr:hover{background:rgba(47,123,255,.14)}
-.rank1{color:var(--gold);font-weight:800}
-.dots span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}
-.dots .w{background:var(--win);box-shadow:0 0 6px var(--win)}.dots .l{background:var(--lose)}
-.modal{position:fixed;inset:0;background:rgba(2,4,10,.75);display:none;align-items:flex-start;justify-content:center;padding:40px 12px;z-index:10}
-.modal.show{display:flex}
-.card{background:linear-gradient(160deg,#0d1f45,#0a1224);border:1px solid var(--line2);border-radius:18px;padding:22px;max-width:480px;width:100%;box-shadow:0 0 40px rgba(47,123,255,.3)}
-.card h2{margin:0}
-.card .big{font-size:2.6rem;font-weight:800;background:linear-gradient(90deg,#fff,#00c2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hist{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
-.hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(43,92,184,.35);font-size:.9rem}
-.win{color:var(--win);font-weight:700}.lose{color:var(--lose);font-weight:700}
-.muted{color:var(--muted);font-size:.85rem}
-/* 今月のステージ（マップローテーション） */
-.stages{margin:18px 0 4px}
-.stages h2{margin:0 0 10px;font-size:1rem;letter-spacing:.06em;color:#cfe2ff}
+.stat .v{font-size:1.4rem;font-weight:400;color:#fff}
+h2.sec{margin:26px 0 10px;font-size:1.15rem;letter-spacing:.12em;transform:rotate(-.8deg);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2.sec .en{font-size:.8rem;color:var(--muted);letter-spacing:.2em}
+h2.sec .note{font-size:.8rem;color:var(--muted);letter-spacing:.02em}
+/* マップローテーション */
+.rot-period{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.rot-period b{color:#fff;font-size:1rem;letter-spacing:.06em}
+.rot-period input{padding:6px 8px;border-radius:8px;border:1px solid var(--line2);background:#04060c;color:var(--text);font-family:inherit}
 .stage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media(max-width:640px){.stage-grid{grid-template-columns:repeat(2,1fr)}}
-.stage-card{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.stage-card{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.45);
+  opacity:0;transform:translateX(48px);transition:opacity .6s ease,transform .6s ease}
+.stage-card:nth-child(even){transform:translateX(-48px)}
+.stage-card.in{opacity:1;transform:translateX(0)}
 .stage-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0a1224}
-.stage-card .nm{padding:9px 11px;font-weight:700;font-size:.9rem}
-/* Discordアイコン */
+.stage-card .nm{padding:9px 11px;font-size:.9rem}
+/* 上位4人の段違いカード：枠全体がDiscordアイコン（端は透過して溶け込む） */
+.top4{display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
+.top-card{position:relative;min-height:150px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(135deg,#3b2a7a,#1c2f6e);
+  box-shadow:0 12px 32px rgba(0,0,0,.55);cursor:pointer}
+.top-card:nth-child(even){margin-left:18%}
+.top-card:nth-child(odd){margin-right:18%}
+@media(max-width:640px){.top-card:nth-child(even),.top-card:nth-child(odd){margin-left:0;margin-right:0}}
+.top-card .bg{position:absolute;inset:0;background-size:cover;background-position:center;
+  -webkit-mask-image:radial-gradient(120% 120% at 50% 50%, #000 55%, transparent 100%);
+  mask-image:radial-gradient(120% 120% at 50% 50%, #000 55%, transparent 100%);opacity:.85}
+.top-card .bg-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:7rem;color:rgba(255,255,255,.28);
+  -webkit-mask-image:radial-gradient(120% 120% at 50% 50%, #000 55%, transparent 100%);
+  mask-image:radial-gradient(120% 120% at 50% 50%, #000 55%, transparent 100%)}
+.top-card .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,12,.15),rgba(4,6,12,.78))}
+.top-card .rank{position:absolute;top:10px;left:14px;font-size:1.5rem;letter-spacing:.06em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.top-card .rank small{font-size:.7rem;color:var(--muted)}
+.top-card .info{position:absolute;left:16px;right:16px;bottom:12px}
+.top-card .info .nm{font-size:1.15rem;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.top-card .info .nm .you{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;background:var(--accent3);color:#fff;font-size:.7rem;letter-spacing:.1em}
+.top-card .info .rt{font-size:2rem;color:#fff;text-shadow:0 0 18px rgba(123,92,255,.6)}
+.top-card .info .wl{color:#cfe2ff;font-size:.88rem;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+/* 自分のレート */
+.me{background:linear-gradient(160deg,#141b3d,#0a1224);border:1px solid var(--line2);border-radius:16px;padding:16px;margin-bottom:16px;
+  box-shadow:0 0 32px rgba(123,92,255,.18),inset 0 1px 0 rgba(255,255,255,.06)}
+.me h2{margin:0 0 8px;font-size:1rem;letter-spacing:.06em;color:#cfe2ff}
+.me .big{font-size:2.2rem;color:#fff}
+.me .row{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.me input{padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:#04060c;color:var(--text);width:200px;max-width:100%;font-family:inherit}
+button{padding:9px 16px;border-radius:999px;border:1px solid transparent;background:linear-gradient(90deg,var(--accent),#5b3df0);color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(123,92,255,.4)}
+button.ghost{background:transparent;color:var(--text);border-color:var(--line2);box-shadow:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input,.tools select{padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--text);font-family:inherit}
+.tools input{flex:1;min-width:160px}
+.tools input:focus,.tools select:focus,.me input:focus,.rot-period input:focus{outline:2px solid var(--accent);outline-offset:1px}
+table{width:100%;border-collapse:collapse;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+th,td{padding:11px 9px;text-align:left;border-bottom:1px solid rgba(59,95,208,.3);white-space:nowrap}
+th{color:#b7a6ff;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(123,92,255,.1)}
+td.rate{font-size:1.1rem;text-align:right;color:#fff}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr{cursor:pointer}
+tr:hover{background:rgba(123,92,255,.14)}
+.rank1{color:var(--gold)}.rank2{color:var(--silver)}.rank3{color:var(--bronze)}
+.wrbar{display:inline-block;width:64px;height:6px;border-radius:99px;background:rgba(255,255,255,.12);vertical-align:middle;margin-left:6px;overflow:hidden}
+.wrbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3))}
+.dots span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}
+.dots .w{background:var(--win);box-shadow:0 0 6px var(--win)}.dots .l{background:var(--lose)}
 .avatar{width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:8px;object-fit:cover;border:1px solid var(--line2)}
-.avatar-fallback{display:inline-flex;width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:8px;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:800;font-size:.85rem}
+.avatar-fallback{display:inline-flex;width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:8px;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent3));color:#fff;font-size:.85rem}
 .avatar-lg{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--line2)}
+/* 計測中 */
+.meas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.meas-card{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px dashed var(--line2);border-radius:14px;padding:12px 14px}
+.meas-card .nm{font-size:.95rem;margin-bottom:6px}
+.meas-card .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.meas-card .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3))}
+.meas-card .st{color:var(--muted);font-size:.8rem;margin-top:6px}
+.modal{position:fixed;inset:0;background:rgba(2,4,10,.75);display:none;align-items:flex-start;justify-content:center;padding:40px 12px;z-index:10}
+.modal.show{display:flex}
+.card{background:linear-gradient(160deg,#141b3d,#0a1224);border:1px solid var(--line2);border-radius:18px;padding:22px;max-width:480px;width:100%;box-shadow:0 0 40px rgba(123,92,255,.3)}
+.card h2{margin:0}
+.card .big{font-size:2.6rem;color:#fff}
+.hist{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(59,95,208,.3);font-size:.9rem}
+.win{color:var(--win)}.lose{color:var(--lose)}
+.muted{color:var(--muted);font-size:.85rem}
+@media(max-width:640px){
+  h1{font-size:1.6rem}
+  th,td{padding:9px 6px;font-size:.88rem;white-space:normal}
+  td.rate{font-size:1rem}
+  .wrbar{width:44px}
+}
 </style>
 </head>
 <body>
+<div id="stars"></div>
 <div class="wrap">
-  <h1>🦑 レート戦ランキング</h1>
+  <h1 class="floaty">🦑 <span class="grad">レート戦</span>ランキング</h1>
   <div class="sub">ガチエリア・月別4ステージ ／ <span id="updated">読み込み中…</span> ／ <button class="ghost" id="reload">今すぐ更新</button></div>
-
-  <div class="stages">
-    <h2>🗺️ 今月のステージ</h2>
-    <div class="stage-grid" id="stageGrid"></div>
-  </div>
 
   <div class="stats">
     <div class="stat"><div class="k">登録人数</div><div class="v" id="sCount">–</div></div>
@@ -87,6 +141,13 @@ tr:hover{background:rgba(47,123,255,.14)}
     <div class="stat"><div class="k">総試合数</div><div class="v" id="sMatches">–</div></div>
     <div class="stat"><div class="k">最高レート</div><div class="v" id="sMax">–</div></div>
   </div>
+
+  <h2 class="sec">🗺️ 現在のマップローテーション <span class="en">ROTATION</span></h2>
+  <div class="rot-period"><b id="rotPeriod">2026.12.01 ～ 2026.12.31</b>
+    <label>開始 <input type="date" id="rotStart" value="2026-12-01"></label>
+    <label>終了 <input type="date" id="rotEnd" value="2026-12-31"></label>
+  </div>
+  <div class="stage-grid" id="stageGrid"></div>
 
   <div class="me" id="meBox">
     <h2>自分のレート</h2>
@@ -108,11 +169,16 @@ tr:hover{background:rgba(47,123,255,.14)}
     </select>
   </div>
 
+  <h2 class="sec">ランキング <span class="en">RANKING</span> <span class="note" id="rankNote"></span></h2>
+  <div class="top4" id="top4"></div>
   <table>
     <thead><tr><th>#</th><th>名前</th><th style="text-align:right">レート</th><th style="text-align:right">RD</th><th style="text-align:right">勝</th><th style="text-align:right">敗</th><th style="text-align:right">試合数</th><th style="text-align:right">勝率</th><th>直近</th></tr></thead>
     <tbody id="rows"><tr><td colspan="9" class="muted">読み込み中…</td></tr></tbody>
   </table>
   <p class="muted" id="note"></p>
+
+  <h2 class="sec">計測中 <span class="en">MEASURING</span> <span class="note">5戦でレート公開</span></h2>
+  <div class="meas-grid" id="measGrid"></div>
 </div>
 
 <div class="modal" id="modal"><div class="card" id="card"></div></div>
@@ -123,8 +189,9 @@ tr:hover{background:rgba(47,123,255,.14)}
    CSVリンクを取り、RATE_CSV_URL に入れてください。CSVの列：名前,レート,勝,敗,試合数 */
 window.RATE_JSON_URL = "rating.json";
 window.RATE_CSV_URL = "";
-/* 月別4ステージ。画像は stages/ フォルダ（wikiwiki.jpのステージ画像）。
-   新しい月の分はここに1行足すだけ。 */
+/* マップローテーション：月ごとの4ステージ。画像は stages/ フォルダ。
+   期間は下の ROTATION_PERIOD を変えるだけ（ページの入力欄でも変えられます）。 */
+const ROTATION_PERIOD = {start:"2026.12.01", end:"2026.12.31"};
 const STAGES = {
   "2026-12": [
     {name:"ユノハナ大渓谷", img:"stages/yunohana.webp"},
@@ -145,15 +212,6 @@ const STAGES = {
     {name:"ザトウマーケット", img:"stages/zatou.webp"},
   ],
 };
-function renderStages(){
-  const key = new Date().toISOString().slice(0,7);
-  const list = STAGES[key] || STAGES["default"];
-  $("stageGrid").innerHTML = list.map(s=>`<div class="stage-card"><img src="${s.img}" alt="${esc(s.name)}" loading="lazy"><div class="nm">${esc(s.name)}</div></div>`).join("");
-}
-function avatarHTML(m, cls){
-  if(m.avatar) return `<img class="${cls||"avatar"}" src="${esc(m.avatar)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;avatar-fallback&quot;>'+${esc((m.name||"?")[0])}+'</span>'">`;
-  return `<span class="avatar-fallback">${esc((m.name||"?")[0])}</span>`;
-}
 const $ = id => document.getElementById(id);
 const norm = s => String(s||"").normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g, ch=>String.fromCharCode(ch.charCodeAt(0)+0x60));
 const esc = s => String(s).replace(/[&<>\"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -199,6 +257,10 @@ function sorted(list){
 function dots(m){
   return `<span class="dots">${(m.history||[]).slice(0,5).map(h=>`<span class="${h.result==="勝"?"w":"l"}" title="${esc(h.stage||"")} ${h.result} ${h.delta>0?"+":""}${h.delta}"></span>`).join("")}</span>`;
 }
+function avatarHTML(m, cls){
+  if(m.avatar) return `<img class="${cls||"avatar"}" src="${esc(m.avatar)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;avatar-fallback&quot;>'+${esc((m.name||"?")[0])}+'</span>'">`;
+  return `<span class="avatar-fallback">${esc((m.name||"?")[0])}</span>`;
+}
 function render(){
   const list = sorted(filtered());
   const ranked = members.filter(m=>!m.measuring);
@@ -208,15 +270,46 @@ function render(){
   $("sMatches").textContent = members.reduce((s,m)=>s+m.matches,0) + "戦";
   $("sMax").textContent = ranked.length ? Math.max(...ranked.map(m=>m.rating)) : "–";
   $("note").textContent = list.length + "人を表示中";
-  $("rows").innerHTML = list.length ? list.map(m=>{
+  $("rankNote").textContent = "全" + members.length + "人・上位4人は段違いカード";
+  renderTop4(list);
+  const rest = list.filter(m=>m.rank>4);
+  $("rows").innerHTML = rest.length ? rest.map(m=>{
     const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
-    return `<tr data-key="${esc(m.key)}"><td class="${m.rank<=3?"rank1":""}">${m.rank}</td><td>${avatarHTML(m)}<b>${esc(m.name)}</b></td>
+    return `<tr data-key="${esc(m.key)}"><td>${m.rank}</td><td>${avatarHTML(m)}<b>${esc(m.name)}</b>${m.name==="TakeMori"?' <span class="you" style="color:var(--accent3)">YOU</span>':""}</td>
       <td class="rate">${m.measuring ? "計測中" : m.rating}</td><td class="num">${m.rd ?? "–"}</td><td class="num">${m.wins}</td><td class="num">${m.losses}</td>
-      <td class="num">${m.matches}</td><td class="num">${wr}%</td><td>${dots(m)}</td></tr>`;
+      <td class="num">${m.matches}</td><td class="num">${wr}%<span class="wrbar"><i style="width:${wr}%"></i></span></td><td>${dots(m)}</td></tr>`;
   }).join("") : `<tr><td colspan="9">条件に合う人がいません</td></tr>`;
   document.querySelectorAll("#rows tr[data-key]").forEach(tr=>tr.addEventListener("click", ()=>{
     openProfile(members.find(m=>m.key===tr.dataset.key));
   }));
+  document.querySelectorAll("#top4 .top-card").forEach(el=>el.addEventListener("click", ()=>{
+    openProfile(members.find(m=>m.key===el.dataset.key));
+  }));
+  renderMeasuring(list);
+}
+function renderTop4(list){
+  const top = list.filter(m=>m.rank<=4);
+  $("top4").innerHTML = top.map(m=>{
+    const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
+    const ord = ["1ST","2ND","3RD","4TH"][m.rank-1] || (m.rank+"TH");
+    const bg = m.avatar
+      ? `<div class="bg" style="background-image:url('${esc(m.avatar)}')"></div>`
+      : `<div class="bg-fallback">${esc((m.name||"?")[0])}</div>`;
+    return `<div class="top-card" data-key="${esc(m.key)}">${bg}<div class="shade"></div>
+      <div class="rank">${ord}</div>
+      <div class="info"><div class="nm">${esc(m.name)}${m.name==="TakeMori"?' <span class="you">YOU</span>':""}</div>
+      <div class="rt">${m.measuring ? "計測中" : m.rating}</div>
+      <div class="wl">${m.wins}勝 ${m.losses}敗 ・ 勝率 ${wr}%</div></div></div>`;
+  }).join("");
+}
+function renderMeasuring(list){
+  const meas = list.filter(m=>m.measuring);
+  $("measGrid").innerHTML = meas.length ? meas.map(m=>{
+    const pct = Math.min(100, Math.round(m.matches/5*100));
+    return `<div class="meas-card"><div class="nm">${avatarHTML(m)}${esc(m.name)}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="st">${m.matches}/5戦・${m.wins}勝${m.losses}敗・あと${Math.max(0,5-m.matches)}戦で公開</div></div>`;
+  }).join("") : `<p class="muted">計測中の人はいません</p>`;
 }
 function profileHTML(m){
   const wr = m.matches ? Math.round(m.wins/m.matches*100) : 0;
@@ -252,10 +345,37 @@ $("meSave").addEventListener("click", ()=>{
   localStorage.setItem("rateMyName", v);
   showMe();
 });
+function renderStages(){
+  const key = new Date().toISOString().slice(0,7);
+  const list = STAGES[key] || STAGES["default"];
+  $("stageGrid").innerHTML = list.map(s=>`<div class="stage-card"><img src="${s.img}" alt="${esc(s.name)}" loading="lazy"><div class="nm">${esc(s.name)}</div></div>`).join("");
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, {threshold:.15});
+  document.querySelectorAll(".stage-card").forEach(c=>io.observe(c));
+}
+function fmtPeriod(){
+  const f = v => v ? v.replace(/-/g,".") : "";
+  $("rotPeriod").textContent = f($("rotStart").value) + " ～ " + f($("rotEnd").value);
+}
+["rotStart","rotEnd"].forEach(id=>$(id).addEventListener("change", fmtPeriod));
+/* 星 */
+(function(){
+  const box = $("stars");
+  for(let i=0;i<40;i++){
+    const s = document.createElement("i");
+    s.style.left = Math.random()*100 + "%";
+    s.style.top = Math.random()*100 + "%";
+    s.style.animationDelay = (Math.random()*3.5) + "s";
+    s.style.animationDuration = (2.5+Math.random()*2.5) + "s";
+    box.appendChild(s);
+  }
+})();
 ["q","sort"].forEach(id=>$(id).addEventListener("input", render));
 $("sort").addEventListener("change", render);
 $("reload").addEventListener("click", load);
 setInterval(load, 180000);
+fmtPeriod();
 renderStages();
 load();
 </script>
