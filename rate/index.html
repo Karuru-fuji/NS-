@@ -58,8 +58,13 @@ h2.sec .note{font-size:.8rem;color:var(--muted);letter-spacing:.02em}
 .stage-card:nth-child(4){transition-delay:270ms}
 .stage-card.in{opacity:1;transform:translateX(0)}
 .stage-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:none;
-  -webkit-mask-image:radial-gradient(135% 135% at 50% 50%, #000 58%, transparent 99%);
-  mask-image:radial-gradient(135% 135% at 50% 50%, #000 58%, transparent 99%)}
+  /* 端をぼかす：横と縦のグラデーションを重ねて交わる部分だけ残す。
+     radial-gradient(135% 135% ...) では透明になる位置が画像の外に出てしまい、
+     どこも透過しなかったため、この方式に変えた */
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);
+  mask-composite:intersect}
 .stage-card .nm{padding:10px 6px 0;font-size:1.05rem;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 /* 上位4人の段違いカード：枠全体がDiscordアイコン（端は透過して溶け込む） */
 .top4{display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
