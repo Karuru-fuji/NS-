@@ -143,10 +143,8 @@ tr:hover{background:rgba(123,92,255,.14)}
   </div>
 
   <h2 class="sec">🗺️ 現在のマップローテーション <span class="en">ROTATION</span></h2>
-  <div class="rot-period"><b id="rotPeriod">2026.12.01 ～ 2026.12.31</b>
-    <label>開始 <input type="date" id="rotStart" value="2026-12-01"></label>
-    <label>終了 <input type="date" id="rotEnd" value="2026-12-31"></label>
-  </div>
+  <div class="rot-period"><b id="rotPeriod">2026.12.01 ～ 2026.12.31</b></div>
+  <!-- 期間はりょうだい様だけが変えられます：下の ROTATION_PERIOD の2行を書き換えるだけです -->
   <div class="stage-grid" id="stageGrid"></div>
 
   <div class="me" id="meBox">
@@ -355,10 +353,8 @@ function renderStages(){
   document.querySelectorAll(".stage-card").forEach(c=>io.observe(c));
 }
 function fmtPeriod(){
-  const f = v => v ? v.replace(/-/g,".") : "";
-  $("rotPeriod").textContent = f($("rotStart").value) + " ～ " + f($("rotEnd").value);
+  $("rotPeriod").textContent = ROTATION_PERIOD.start + " ～ " + ROTATION_PERIOD.end;
 }
-["rotStart","rotEnd"].forEach(id=>$(id).addEventListener("change", fmtPeriod));
 /* 星 */
 (function(){
   const box = $("stars");
