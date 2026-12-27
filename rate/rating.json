@@ -1,12 +1,13 @@
 {
-  "updated_at": "2026-12-26T01:21+09:00",
+  "updated_at": "2026-12-27T23:19+09:00",
   "members": [
     {
       "name": "フジイジフ",
       "rating": 1937,
-      "rd": 207.2,
+      "avatar": null,
+      "rd": 150.0,
       "sigma": 1.1669,
-      "conservative": 1522.69,
+      "conservative": 1637.09,
       "peak": 1937,
       "measuring": false,
       "wins": 4,
@@ -53,6 +54,7 @@
     {
       "name": "フジイジフiPad",
       "rating": 1679,
+      "avatar": null,
       "rd": 138.9,
       "sigma": 0.06,
       "conservative": 1401.04,
@@ -88,6 +90,7 @@
     {
       "name": "Yuki",
       "rating": 1644,
+      "avatar": null,
       "rd": 138.9,
       "sigma": 0.06,
       "conservative": 1366.3,
@@ -123,6 +126,7 @@
     {
       "name": "ひろぽよ",
       "rating": 1619,
+      "avatar": null,
       "rd": 125.4,
       "sigma": 0.06,
       "conservative": 1368.63,
@@ -172,6 +176,7 @@
     {
       "name": "TakeMori",
       "rating": 1568,
+      "avatar": "https://cdn.discordapp.com/avatars/561543044143251512/56d1be28c7c9a64532a3155cb650ecc0.png",
       "rd": 125.4,
       "sigma": 0.06,
       "conservative": 1316.73,
@@ -221,6 +226,7 @@
     {
       "name": "ゆず@25:08",
       "rating": 1532,
+      "avatar": null,
       "rd": 150.0,
       "sigma": 0.06,
       "conservative": 1232.18,
@@ -249,6 +255,7 @@
     {
       "name": "めいなぎ",
       "rating": 1529,
+      "avatar": null,
       "rd": 138.9,
       "sigma": 0.06,
       "conservative": 1251.03,
@@ -284,6 +291,7 @@
     {
       "name": "たなか",
       "rating": 1500,
+      "avatar": null,
       "rd": 150.0,
       "sigma": 0.06,
       "conservative": 1199.82,
@@ -312,6 +320,7 @@
     {
       "name": "がけの上のボブ(haru)",
       "rating": 1500,
+      "avatar": null,
       "rd": 150.0,
       "sigma": 0.06,
       "conservative": 1199.82,
@@ -340,6 +349,7 @@
     {
       "name": "すろっしー。",
       "rating": 1484,
+      "avatar": null,
       "rd": 150.0,
       "sigma": 0.06,
       "conservative": 1184.0,
@@ -361,6 +371,7 @@
     {
       "name": "らいでん",
       "rating": 1484,
+      "avatar": null,
       "rd": 150.0,
       "sigma": 0.06,
       "conservative": 1183.82,
@@ -382,6 +393,7 @@
     {
       "name": "くり🍾",
       "rating": 1457,
+      "avatar": null,
       "rd": 150.0,
       "sigma": 0.06,
       "conservative": 1156.53,
@@ -410,6 +422,7 @@
     {
       "name": "あむぎり",
       "rating": 1252,
+      "avatar": null,
       "rd": 138.9,
       "sigma": 0.06,
       "conservative": 973.78,
@@ -445,6 +458,7 @@
     {
       "name": "ひろぽよサブ",
       "rating": 1149,
+      "avatar": null,
       "rd": 138.9,
       "sigma": 0.06,
       "conservative": 870.87,
