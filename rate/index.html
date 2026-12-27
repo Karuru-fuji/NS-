@@ -40,7 +40,18 @@ body{margin:0;color:var(--text);font-family:"Makinas 4 Square",system-ui,"Hiragi
    （文字の中だけイカたちの画像が見える）。スクロールで文字の中の画像が動く */
 .hero{position:relative;z-index:1;overflow:hidden;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;padding:26px 32px;
   background:radial-gradient(700px 300px at 85% 0%, rgba(123,92,255,.20), transparent 60%),linear-gradient(180deg,#0b0f22,#070912)}
-.hero-title{font-family:"Carrigallen Display","Makinas 4 Square",sans-serif;font-style:italic;font-weight:900;
+/* ヘッダーの動画スライドショー：2本の動画が交互にクロスフェードで流れる。
+   端をぼかして背景に溶け込ませる（下は強め、左右は少しだけ）。 */
+.hero-videos{position:absolute;top:-80px;left:0;right:0;bottom:0;z-index:0;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 98%),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(180deg,#000 62%,transparent 98%),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  mask-composite:intersect}
+.hero-videos video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
+.hero-videos video.on{opacity:1}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(7,9,18,.28),rgba(7,9,18,.08) 45%,rgba(7,9,18,.62))}
+.hero-title{position:relative;z-index:2;font-family:"Carrigallen Display","Makinas 4 Square",sans-serif;font-style:italic;font-weight:900;
   font-size:clamp(5.5rem,18vw,15rem);line-height:1;letter-spacing:.02em;margin:0;
   background-image:url("hero-nova.webp");background-size:cover;background-position:center;
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
@@ -176,6 +187,11 @@ tr:hover{background:rgba(123,92,255,.14)}
 <body>
 <div id="stars"></div>
 <div class="hero" id="hero">
+  <div class="hero-videos" id="heroVideos">
+    <video id="heroVideo0" muted autoplay playsinline preload="auto" src="hero1.mp4"></video>
+    <video id="heroVideo1" muted playsinline preload="auto" src="hero2.mp4"></video>
+  </div>
+  <div class="hero-shade"></div>
   <h1 class="floaty hero-title">NOVA</h1>
   <div class="hero-sub">レート戦ランキング</div>
   <div class="sub">ガチエリア・月別4ステージ ／ <span id="updated">読み込み中…</span> ／ <button class="ghost" id="reload">今すぐ更新</button></div>
@@ -567,12 +583,37 @@ function fmtPeriod(){
 /* タイトルヒーロー：スクロールで「NOVA」の文字の中の画像を少しずつ動かす */
 function heroSetup(){
   const title = document.querySelector(".hero-title");
+  const vidsBox = document.getElementById("heroVideos");
   const onScroll = ()=>{
     const y = Math.min(140, window.scrollY * 0.3);
     title.style.backgroundPosition = `center ${-y}px`;
+    if(vidsBox) vidsBox.style.transform = `translateY(${Math.min(80, window.scrollY * 0.25)}px)`;
   };
   window.addEventListener("scroll", ()=>requestAnimationFrame(onScroll), {passive:true});
   onScroll();
+}
+/* ヘッダーの動画スライドショー：2本を交互に再生し、終わるたびに
+   クロスフェードで切り替える。音声なし・自動再生・ループ。 */
+function heroVideos(){
+  const vids = [document.getElementById("heroVideo0"), document.getElementById("heroVideo1")];
+  if(!vids[0] || !vids[1]) return;
+  let cur = 0;
+  const show = i => { vids[i].classList.add("on"); vids[1-i].classList.remove("on"); };
+  const next = ()=>{
+    const nxt = 1 - cur;
+    const prev = vids[cur];
+    cur = nxt;
+    vids[nxt].currentTime = 0;
+    vids[nxt].play().catch(()=>{});
+    show(nxt);
+    setTimeout(()=>{ if(cur !== nxt) return; prev.pause(); }, 1500);
+  };
+  vids.forEach((v,i)=>{
+    v.addEventListener("ended", ()=>{ if(i===cur) next(); });
+    v.addEventListener("error", ()=>{ v.style.display = "none"; });
+  });
+  show(0);
+  vids[0].play().catch(()=>{});
 }
 /* 星 */
 (function(){
@@ -593,6 +634,7 @@ setInterval(load, 180000);
 fmtPeriod();
 renderStages();
 heroSetup();
+heroVideos();
 load();
 </script>
 </body>
