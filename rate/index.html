@@ -36,18 +36,17 @@ body{margin:0;color:var(--text);font-family:"Makinas 4 Square",system-ui,"Hiragi
 @keyframes tw{0%,100%{opacity:.12}50%{opacity:.55}}
 @media (prefers-reduced-motion: reduce){#stars i,.floaty{animation:none!important}}
 .wrap{position:relative;z-index:1;max-width:1600px;margin:0 auto;padding:28px 32px 60px}
-/* タイトルヒーロー：斜めストライプの図形の中だけステージ画像が透けて見え、スクロールで画像が動く */
-.hero{position:relative;overflow:hidden;border-radius:18px;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;padding:26px 28px;margin-bottom:6px}
-.hero-img{position:absolute;inset:-25% 0;background-size:cover;background-position:center;will-change:transform}
-.hero-stripes{position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(7,9,18,.94) 0 90px,transparent 90px 150px)}
-.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%,rgba(255,255,255,.38))}
-.hero h1,.hero .sub{position:relative;z-index:2}
+/* タイトルヒーロー：横いっぱい。「NOVA」の文字そのもので画像を切り抜く
+   （文字の中だけイカたちの画像が見える）。スクロールで文字の中の画像が動く */
+.hero{position:relative;z-index:1;overflow:hidden;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;padding:26px 32px;
+  background:radial-gradient(700px 300px at 85% 0%, rgba(123,92,255,.20), transparent 60%),linear-gradient(180deg,#0b0f22,#070912)}
 .hero-title{font-family:"Carrigallen Display","Makinas 4 Square",sans-serif;font-style:italic;font-weight:700;
-  font-size:4.2rem;letter-spacing:.06em;color:#0d1330;margin:0;text-shadow:0 2px 12px rgba(255,255,255,.55)}
-.hero-sub{position:relative;z-index:2;font-size:1.1rem;letter-spacing:.24em;color:#0d1330;margin-top:2px;text-shadow:0 1px 6px rgba(255,255,255,.6)}
-.hero .sub{color:#1a2340;text-shadow:0 1px 6px rgba(255,255,255,.6)}
-.hero button.ghost{border-color:#1a2340;color:#1a2340;background:rgba(255,255,255,.4)}
-@media(max-width:640px){.hero{min-height:250px;padding:18px 16px}}
+  font-size:clamp(5rem,16vw,13rem);line-height:1;letter-spacing:.04em;margin:0;
+  background-image:url("hero-nova.webp");background-size:cover;background-position:center;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hero-sub{position:relative;z-index:2;font-size:1.1rem;letter-spacing:.24em;color:#eaf2ff;margin-top:6px}
+.hero .sub{position:relative;z-index:2}
+@media(max-width:640px){.hero{min-height:300px;padding:20px 16px}}
 h1{margin:0;font-size:2.1rem;letter-spacing:.14em;transform:rotate(-1.2deg);transform-origin:left center}
 .floaty{animation:floaty 6s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:rotate(-1.2deg) translateY(0)}50%{transform:rotate(-1.2deg) translateY(-5px)}}
@@ -162,15 +161,12 @@ tr:hover{background:rgba(123,92,255,.14)}
 </head>
 <body>
 <div id="stars"></div>
+<div class="hero" id="hero">
+  <h1 class="floaty hero-title">NOVA</h1>
+  <div class="hero-sub">レート戦ランキング</div>
+  <div class="sub">ガチエリア・月別4ステージ ／ <span id="updated">読み込み中…</span> ／ <button class="ghost" id="reload">今すぐ更新</button></div>
+</div>
 <div class="wrap">
-  <div class="hero" id="hero">
-    <div class="hero-img" id="heroImg"></div>
-    <div class="hero-stripes"></div>
-    <div class="hero-shade"></div>
-    <h1 class="floaty hero-title">NOVA</h1>
-    <div class="hero-sub">レート戦ランキング</div>
-    <div class="sub">ガチエリア・月別4ステージ ／ <span id="updated">読み込み中…</span> ／ <button class="ghost" id="reload">今すぐ更新</button></div>
-  </div>
 
   <div class="stats">
     <div class="stat"><div class="k">登録人数</div><div class="v" id="sCount">–</div></div>
@@ -411,12 +407,12 @@ function renderStages(){
 function fmtPeriod(){
   $("rotPeriod").textContent = ROTATION_PERIOD.start + " ～ " + ROTATION_PERIOD.end;
 }
-/* タイトルヒーロー：イカたちの画像を背景にし、スクロールで少しずつ動かす */
+/* タイトルヒーロー：スクロールで「NOVA」の文字の中の画像を少しずつ動かす */
 function heroSetup(){
-  $("heroImg").style.backgroundImage = `url("hero-nova.webp")`;
+  const title = document.querySelector(".hero-title");
   const onScroll = ()=>{
-    const y = Math.min(80, window.scrollY * 0.2);
-    $("heroImg").style.transform = `translateY(${-y}px)`;
+    const y = Math.min(140, window.scrollY * 0.3);
+    title.style.backgroundPosition = `center ${-y}px`;
   };
   window.addEventListener("scroll", ()=>requestAnimationFrame(onScroll), {passive:true});
   onScroll();
