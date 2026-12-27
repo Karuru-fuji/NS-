@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>レート戦ランキング</title>
+<title>NOVA | レート戦ランキング</title>
 <style>
 /* Nova（ダーク・ノヴァ）デザイン：濃い紺〜黒に紫・青・ピンクのグラデーションを少しだけ。
    フォントはマキナスSquare（Makinas 4 Square、もじワク研究・オープンソース）。 */
@@ -11,6 +11,13 @@
   font-family:"Makinas 4 Square";
   src:url("fonts/makinas-4-square.woff2") format("woff2");
   font-weight:400; font-style:normal; font-display:swap;
+}
+/* タイトル用：Carrigallen Display Bold Italic（有料フォント）。
+   fonts/carrigallen-display-bold-italic.woff2 を置くまでは下の代替フォントで表示されます */
+@font-face{
+  font-family:"Carrigallen Display";
+  src:url("fonts/carrigallen-display-bold-italic.woff2") format("woff2");
+  font-weight:700; font-style:italic; font-display:swap;
 }
 :root{--bg:#070912;--bg2:#0c1024;--surface:#0d1830;--surface2:#101d3d;--line:#22356b;--line2:#3b5fd0;
   --text:#eaf2ff;--muted:#93aee8;--accent:#7b5cff;--accent2:#2f7bff;--accent3:#ff4f9a;
@@ -33,10 +40,13 @@ body{margin:0;color:var(--text);font-family:"Makinas 4 Square",system-ui,"Hiragi
 .hero{position:relative;overflow:hidden;border-radius:18px;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;padding:26px 28px;margin-bottom:6px}
 .hero-img{position:absolute;inset:-25% 0;background-size:cover;background-position:center;will-change:transform}
 .hero-stripes{position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(7,9,18,.94) 0 90px,transparent 90px 150px)}
-.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,12,.25),rgba(4,6,12,0) 40%,rgba(4,6,12,.82))}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%,rgba(255,255,255,.38))}
 .hero h1,.hero .sub{position:relative;z-index:2}
-.hero h1{text-shadow:0 4px 24px rgba(0,0,0,.8)}
-.hero .sub{text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.hero-title{font-family:"Carrigallen Display","Makinas 4 Square",sans-serif;font-style:italic;font-weight:700;
+  font-size:4.2rem;letter-spacing:.06em;color:#0d1330;margin:0;text-shadow:0 2px 12px rgba(255,255,255,.55)}
+.hero-sub{position:relative;z-index:2;font-size:1.1rem;letter-spacing:.24em;color:#0d1330;margin-top:2px;text-shadow:0 1px 6px rgba(255,255,255,.6)}
+.hero .sub{color:#1a2340;text-shadow:0 1px 6px rgba(255,255,255,.6)}
+.hero button.ghost{border-color:#1a2340;color:#1a2340;background:rgba(255,255,255,.4)}
 @media(max-width:640px){.hero{min-height:250px;padding:18px 16px}}
 h1{margin:0;font-size:2.1rem;letter-spacing:.14em;transform:rotate(-1.2deg);transform-origin:left center}
 .floaty{animation:floaty 6s ease-in-out infinite}
@@ -157,7 +167,8 @@ tr:hover{background:rgba(123,92,255,.14)}
     <div class="hero-img" id="heroImg"></div>
     <div class="hero-stripes"></div>
     <div class="hero-shade"></div>
-    <h1 class="floaty">🦑 <span class="grad">レート戦</span>ランキング</h1>
+    <h1 class="floaty hero-title">NOVA</h1>
+    <div class="hero-sub">レート戦ランキング</div>
     <div class="sub">ガチエリア・月別4ステージ ／ <span id="updated">読み込み中…</span> ／ <button class="ghost" id="reload">今すぐ更新</button></div>
   </div>
 
@@ -400,11 +411,9 @@ function renderStages(){
 function fmtPeriod(){
   $("rotPeriod").textContent = ROTATION_PERIOD.start + " ～ " + ROTATION_PERIOD.end;
 }
-/* タイトルヒーロー：今月の最初のステージ画像を背景にし、スクロールで少しずつ動かす */
+/* タイトルヒーロー：イカたちの画像を背景にし、スクロールで少しずつ動かす */
 function heroSetup(){
-  const key = new Date().toISOString().slice(0,7);
-  const list = STAGES[key] || STAGES["default"];
-  $("heroImg").style.backgroundImage = `url("${list[0].img}")`;
+  $("heroImg").style.backgroundImage = `url("hero-nova.webp")`;
   const onScroll = ()=>{
     const y = Math.min(80, window.scrollY * 0.2);
     $("heroImg").style.transform = `translateY(${-y}px)`;
