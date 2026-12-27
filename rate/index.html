@@ -459,32 +459,93 @@ function setView(name){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+name));
 }
 document.querySelectorAll(".tab-btn").forEach(b=>b.addEventListener("click", ()=>setView(b.dataset.view)));
-/* Discordログインで登録：ボットの登録サーバー（Cloudflare Tunnelで公開）へ
-   Discordの認証画面へ送る。REGISTRATION_BASE_URL はボット側の公開URL。
+/* Discordログインで登録（PKCE）：
+   1. ボタンを押すと Discord の認証画面へ（このサイト自身が戻り先）。
+      戻り先は Developer Portal の OAuth2 → Redirects に登録してある
+      このサイトの URL と完全一致させること。
+   2. 戻ってきたらコードをアクセストークンに交換する（PKCE なので
+      クライアントシークレットは不要）。
+   3. トークンをボットの登録サーバー（REGISTRATION_BASE_URL）へ送る。
+      サーバーが Discord API で本人確認とサーバーのメンバー確認をして登録する。
+   REGISTRATION_BASE_URL はボット側の公開URL（クイックトンネルで出たもの）。
    空のままだと登録サーバーが未設定の表示になる。 */
 const DISCORD_CLIENT_ID = "1584087389561819208";
 const REGISTRATION_BASE_URL = "";
-$("discordLogin").addEventListener("click", ()=>{
+function b64url(bytes){
+  let s = "";
+  bytes.forEach(b=>{ s += String.fromCharCode(b); });
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function siteUrl(){
+  return location.origin + location.pathname;
+}
+async function startDiscordLogin(){
   if(!REGISTRATION_BASE_URL){
     $("loginNote").textContent = "登録サーバーがまだ設定されていません。しばらくしてからもう一度お試しください。";
     return;
   }
-  const redirect = REGISTRATION_BASE_URL.replace(/\/$/, "") + "/oauth/callback";
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  const challenge = b64url(new Uint8Array(digest));
+  const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
+  sessionStorage.setItem("discord_oauth", JSON.stringify({verifier, state}));
   const url = "https://discord.com/oauth2/authorize?client_id=" + DISCORD_CLIENT_ID
-    + "&response_type=code&redirect_uri=" + encodeURIComponent(redirect)
-    + "&scope=" + encodeURIComponent("identify guilds");
+    + "&response_type=code&redirect_uri=" + encodeURIComponent(siteUrl())
+    + "&scope=" + encodeURIComponent("identify guilds")
+    + "&code_challenge=" + challenge + "&code_challenge_method=S256"
+    + "&state=" + state;
   location.href = url;
+}
+$("discordLogin").addEventListener("click", ()=>{
+  startDiscordLogin().catch(()=>{
+    $("loginNote").textContent = "ログインの開始に失敗しました。もう一度お試しください。";
+  });
 });
-/* 登録サーバーから戻ってきたとき（?registered=1&name=…）の表示 */
-(function(){
+/* Discord の認証画面から戻ってきたとき（?code=…&state=…）の処理 */
+(async function(){
   const q = new URLSearchParams(location.search);
-  if(q.get("registered") === "1"){
-    const n = q.get("name") || "";
-    $("loginNote").textContent = n
-      ? `「${n}」で登録しました。レート戦の募集（/rate_start）に参加すると、最初の5戦は計測中になります。`
-      : "登録しました。レート戦の募集（/rate_start）に参加すると、最初の5戦は計測中になります。";
-  }else if(q.get("registered") === "0"){
-    $("loginNote").textContent = "登録できませんでした。" + (q.get("reason") || "Discordのサーバーのメンバーであることを確認できませんでした。");
+  const code = q.get("code"), state = q.get("state");
+  if(!code) return;
+  history.replaceState(null, "", siteUrl());
+  let saved = null;
+  try{ saved = JSON.parse(sessionStorage.getItem("discord_oauth") || "null"); }catch(e){}
+  sessionStorage.removeItem("discord_oauth");
+  if(!saved || saved.state !== state){
+    $("loginNote").textContent = "認証の確認に失敗しました。もう一度お試しください。";
+    return;
+  }
+  if(!REGISTRATION_BASE_URL){
+    $("loginNote").textContent = "登録サーバーがまだ設定されていません。しばらくしてからもう一度お試しください。";
+    return;
+  }
+  $("loginNote").textContent = "登録しています…";
+  try{
+    const tok = await fetch("https://discord.com/api/oauth2/token", {
+      method: "POST",
+      headers: {"Content-Type": "application/x-www-form-urlencoded"},
+      body: new URLSearchParams({
+        client_id: DISCORD_CLIENT_ID,
+        grant_type: "authorization_code",
+        code: code,
+        redirect_uri: siteUrl(),
+        code_verifier: saved.verifier
+      })
+    });
+    if(!tok.ok) throw new Error("token");
+    const tokBody = await tok.json();
+    const res = await fetch(REGISTRATION_BASE_URL.replace(/\/$/, "") + "/register", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({access_token: tokBody.access_token})
+    });
+    const data = await res.json();
+    if(data.ok){
+      $("loginNote").textContent = `「${data.name}」で登録しました。レート戦の募集（/rate_start）に参加すると、最初の5戦は計測中になります。`;
+    }else{
+      $("loginNote").textContent = "登録できませんでした。" + (data.reason || "");
+    }
+  }catch(e){
+    $("loginNote").textContent = "登録サーバーに接続できませんでした。ボットとトンネルが起動しているか確認して、もう一度お試しください。";
   }
 })();
 $("regCheck").addEventListener("click", ()=>{
