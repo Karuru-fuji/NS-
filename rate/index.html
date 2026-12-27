@@ -235,9 +235,9 @@ tr:hover{background:rgba(123,92,255,.14)}
   <div id="view-register" class="view">
     <h2 class="sec">新規登録 <span class="en">NEW PLAYER</span></h2>
     <div class="reg-bgm">
-      <div class="reg-bgm-title">♪ NOVAロビーBGM <span class="muted">— 登録のあいだ流れます</span></div>
+      <div class="reg-bgm-title">♪ NOVAロビーBGM・宇宙 <span class="muted">— 登録のあいだ流れます</span></div>
       <div id="bgmBox"></div>
-      <p class="muted">BGMが自動で流れないときは、プレイヤーの再生ボタンを押してください。別テイクは<a href="https://suno.com/song/010dc364-80be-4ecf-a8ad-a24ceb3a1f00" target="_blank" rel="noopener">Sunoで聴く</a>。</p>
+      <p class="muted">BGMが自動で流れないときは、プレイヤーの再生ボタンを押してください。別テイクは<a href="https://suno.com/song/94154e14-00e6-4aeb-b008-909c0c7edd96" target="_blank" rel="noopener">Sunoで聴く</a>。ジャズファンク版のBGMは<a href="https://suno.com/song/9404d685-d8de-47e4-ad73-27b46cda3ed5" target="_blank" rel="noopener">こちら</a>。</p>
     </div>
     <div class="reg-card">
       <h3>登録のしかた</h3>
@@ -454,7 +454,7 @@ function renderStages(){
 }
 /* タブ切り替え：ランキング／新規登録。新規登録を開くとBGMの埋め込みプレイヤーを作り、
    ランキングに戻るとプレイヤーを消してBGMを止める */
-const BGM_EMBED = "https://suno.com/embed/9404d685-d8de-47e4-ad73-27b46cda3ed5";
+const BGM_EMBED = "https://suno.com/embed/009e6d68-35d5-4adb-921c-6b9d9c0f4188";
 function setView(name){
   document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active", b.dataset.view===name));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+name));
@@ -462,7 +462,7 @@ function setView(name){
   if(name==="register"){
     if(box && !box.firstChild){
       const f = document.createElement("iframe");
-      f.src = BGM_EMBED; f.title = "NOVAロビーBGM";
+      f.src = BGM_EMBED; f.title = "NOVAロビーBGM・宇宙";
       f.allow = "autoplay; encrypted-media"; f.allowFullscreen = true; f.loading = "eager";
       f.style.cssText = "width:100%;height:150px;border:0;border-radius:14px;display:block";
       box.appendChild(f);
