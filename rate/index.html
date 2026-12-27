@@ -158,13 +158,13 @@ tr:hover{background:rgba(123,92,255,.14)}
 .view{display:none}
 .view.active{display:block}
 /* 新規登録 */
-.reg-bgm{background:linear-gradient(160deg,#141b3d,#0a1224);border:1px solid var(--line2);border-radius:16px;padding:16px;margin-bottom:14px}
-.reg-bgm-title{font-size:1rem;margin-bottom:10px}
 .reg-card{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
 .reg-card h3{margin:0 0 10px;font-size:1rem;letter-spacing:.06em}
 .reg-steps{margin:0;padding-left:20px;line-height:1.9}
 .reg-card input{padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:#04060c;color:var(--text);width:220px;max-width:100%;font-family:inherit}
-.reg-bgm a{color:#b7a6ff}
+.reg-login{background:linear-gradient(160deg,#1a1440,#0a1224);border:1px solid #5865f2;border-radius:16px;padding:16px;margin-bottom:14px}
+.reg-login button{background:#5865f2;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;font-family:inherit;cursor:pointer}
+.reg-login button:hover{background:#4752c4}
 @media(max-width:640px){
   h1{font-size:1.6rem}
   th,td{padding:9px 6px;font-size:.88rem;white-space:normal}
@@ -234,13 +234,14 @@ tr:hover{background:rgba(123,92,255,.14)}
 
   <div id="view-register" class="view">
     <h2 class="sec">新規登録 <span class="en">NEW PLAYER</span></h2>
-    <div class="reg-bgm">
-      <div class="reg-bgm-title">♪ NOVAロビーBGM・宇宙 <span class="muted">— 登録のあいだ流れます</span></div>
-      <div id="bgmBox"></div>
-      <p class="muted">BGMが自動で流れないときは、プレイヤーの再生ボタンを押してください。別テイクは<a href="https://suno.com/song/94154e14-00e6-4aeb-b008-909c0c7edd96" target="_blank" rel="noopener">Sunoで聴く</a>。ジャズファンク版のBGMは<a href="https://suno.com/song/9404d685-d8de-47e4-ad73-27b46cda3ed5" target="_blank" rel="noopener">こちら</a>。</p>
+    <div class="reg-login">
+      <h3 style="margin:0 0 10px;font-size:1rem;letter-spacing:.06em">サイトから登録する</h3>
+      <p class="muted" style="margin-top:0">Discordのアカウントでログインして登録します。Discordのサーバーのメンバーであることが確認できたら、その場で登録されます。最初の5戦は「計測中」でレートは非公開です。</p>
+      <button id="discordLogin">Discordでログインして登録する</button>
+      <p id="loginNote" class="muted"></p>
     </div>
     <div class="reg-card">
-      <h3>登録のしかた</h3>
+      <h3>登録のしかた（Discordで参加する場合）</h3>
       <ol class="reg-steps">
         <li>Discordのレート戦サーバーに入る</li>
         <li>レート戦の募集で <b>/rate_start</b> を打つ（部屋立てした人が募集を出す）</li>
@@ -248,7 +249,7 @@ tr:hover{background:rgba(123,92,255,.14)}
         <li>8人集まったら自動でチーム分けされ、対戦する</li>
         <li>部屋立てした人が勝敗を報告すると、レートがつく。最初の5戦は「計測中」でレートは非公開</li>
       </ol>
-      <p class="muted">レートの登録はDiscordのボットで行います。このサイトからの登録はできません。</p>
+      <p class="muted">上のボタンから登録したあとも、対戦への参加はDiscordの <b>/rate_start</b> の募集から行います。</p>
     </div>
     <div class="reg-card">
       <h3>名前を確かめる</h3>
@@ -452,26 +453,40 @@ function renderStages(){
     });
   }, 3000);
 }
-/* タブ切り替え：ランキング／新規登録。新規登録を開くとBGMの埋め込みプレイヤーを作り、
-   ランキングに戻るとプレイヤーを消してBGMを止める */
-const BGM_EMBED = "https://suno.com/embed/009e6d68-35d5-4adb-921c-6b9d9c0f4188";
+/* タブ切り替え：ランキング／新規登録 */
 function setView(name){
   document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active", b.dataset.view===name));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+name));
-  const box = $("bgmBox");
-  if(name==="register"){
-    if(box && !box.firstChild){
-      const f = document.createElement("iframe");
-      f.src = BGM_EMBED; f.title = "NOVAロビーBGM・宇宙";
-      f.allow = "autoplay; encrypted-media"; f.allowFullscreen = true; f.loading = "eager";
-      f.style.cssText = "width:100%;height:150px;border:0;border-radius:14px;display:block";
-      box.appendChild(f);
-    }
-  }else{
-    if(box) box.innerHTML = "";
-  }
 }
 document.querySelectorAll(".tab-btn").forEach(b=>b.addEventListener("click", ()=>setView(b.dataset.view)));
+/* Discordログインで登録：ボットの登録サーバー（Cloudflare Tunnelで公開）へ
+   Discordの認証画面へ送る。REGISTRATION_BASE_URL はボット側の公開URL。
+   空のままだと登録サーバーが未設定の表示になる。 */
+const DISCORD_CLIENT_ID = "1584087389561819208";
+const REGISTRATION_BASE_URL = "";
+$("discordLogin").addEventListener("click", ()=>{
+  if(!REGISTRATION_BASE_URL){
+    $("loginNote").textContent = "登録サーバーがまだ設定されていません。しばらくしてからもう一度お試しください。";
+    return;
+  }
+  const redirect = REGISTRATION_BASE_URL.replace(/\/$/, "") + "/oauth/callback";
+  const url = "https://discord.com/oauth2/authorize?client_id=" + DISCORD_CLIENT_ID
+    + "&response_type=code&redirect_uri=" + encodeURIComponent(redirect)
+    + "&scope=" + encodeURIComponent("identify guilds");
+  location.href = url;
+});
+/* 登録サーバーから戻ってきたとき（?registered=1&name=…）の表示 */
+(function(){
+  const q = new URLSearchParams(location.search);
+  if(q.get("registered") === "1"){
+    const n = q.get("name") || "";
+    $("loginNote").textContent = n
+      ? `「${n}」で登録しました。レート戦の募集（/rate_start）に参加すると、最初の5戦は計測中になります。`
+      : "登録しました。レート戦の募集（/rate_start）に参加すると、最初の5戦は計測中になります。";
+  }else if(q.get("registered") === "0"){
+    $("loginNote").textContent = "登録できませんでした。" + (q.get("reason") || "Discordのサーバーのメンバーであることを確認できませんでした。");
+  }
+})();
 $("regCheck").addEventListener("click", ()=>{
   const v = $("regName").value.trim();
   if(!v){ $("regResult").textContent = "名前を入力してください。"; return; }
@@ -482,7 +497,7 @@ $("regCheck").addEventListener("click", ()=>{
       ? `「${m.name}」は登録済みです。いま計測中（${m.matches}/5戦）で、レートはまだ非公開です。`
       : `「${m.name}」は登録済みです。レート ${m.rating}（${m.wins}勝${m.losses}敗）。`;
   }else{
-    $("regResult").textContent = `「${v}」はまだ登録されていません。次のレート戦で /rate_start の募集に参加すると登録されます。`;
+    $("regResult").textContent = `「${v}」はまだ登録されていません。上の「Discordでログインして登録する」から登録するか、次のレート戦で /rate_start の募集に参加すると登録されます。`;
   }
 });
 function fmtPeriod(){
